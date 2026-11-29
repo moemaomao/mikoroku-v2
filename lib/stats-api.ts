@@ -134,7 +134,9 @@ export async function getUnreadNotifCount(idToken: string): Promise<number> {
     headers: { Authorization: `Bearer ${idToken}` },
     credentials: "omit",
   });
-  if (!res.ok) return 0;
+  if (!res.ok) {
+    throw new Error(`Could not load the unread notification count (${res.status}).`);
+  }
 
   const data: unknown = await res.json();
   return isRecord(data) ? countValue(data.unreadCount) : 0;

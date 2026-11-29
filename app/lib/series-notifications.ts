@@ -1,6 +1,6 @@
 "use client";
 
-import { reconcilePendingSeriesStatisticCount } from "./series-statistics";
+import { adjustCachedSeriesStatistic } from "./series-statistics";
 
 export const SERIES_NOTIFICATIONS_UPDATED_EVENT = "mikoroku:series-notifications-updated";
 export const SERIES_NOTIFICATIONS_STORAGE_KEY = "mikoroku_series_notifications_v1";
@@ -9,7 +9,7 @@ const FIRESTORE_MARKER = "seriesNotification";
 const FIRESTORE_ID_PREFIX = "series-notification-";
 const PENDING_NOTIFICATION_DELETIONS_KEY = "mikoroku_series_notification_deletions_v1";
 const NOTIFICATION_SYNC_RETRY_DELAY_MS = 30_000;
-const NOTIFICATION_LOAD_CACHE_TTL_MS = 5 * 60 * 1000;
+const NOTIFICATION_LOAD_CACHE_TTL_MS = 15 * 60 * 1000;
 
 export type SeriesNotificationSubscription = {
   slug: string;
@@ -39,22 +39,10 @@ export type SeriesNotificationUpdate = {
   unread: boolean;
 };
 
-type FirestoreSnapshot = {
-  exists: boolean;
-  data: () => Record<string, unknown> | undefined;
-};
-
 type FirestoreReference = {
   collection: (name: string) => FirestoreCollection;
-  get: () => Promise<FirestoreSnapshot>;
   set: (data: Record<string, unknown>, options?: { merge?: boolean }) => Promise<void>;
   delete: () => Promise<void>;
-};
-
-type FirestoreTransaction = {
-  get: (reference: FirestoreReference) => Promise<FirestoreSnapshot>;
-  set: (reference: FirestoreReference, data: Record<string, unknown>, options?: { merge?: boolean }) => void;
-  delete: (reference: FirestoreReference) => void;
 };
 
 type FirestoreCollection = {
@@ -149,12 +137,6 @@ function notificationCollection(uid: string): FirestoreCollection {
   const firestore = browserWindow().firebase?.firestore?.();
   if (!firestore) throw new Error("Firestore untuk notifikasi tidak tersedia.");
   return firestore.collection("users").doc(uid).collection("bookmarks");
-}
-
-function notificationFirestore() {
-  const firestore = browserWindow().firebase?.firestore?.();
-  if (!firestore) throw new Error("Firestore untuk notifikasi tidak tersedia.");
-  return firestore;
 }
 
 function notificationDocumentId(slug: string): string {
@@ -360,8 +342,6 @@ export async function saveSeriesNotificationSubscription(
         loadedAt: Date.now(),
         subscriptions: next,
       });
-    } else {
-      await reconcilePendingSeriesStatisticCount(subscription.slug, "notifications", 1);
     }
   } catch (error) {
     window.dispatchEvent(new Event(SERIES_NOTIFICATIONS_UPDATED_EVENT));
@@ -375,45 +355,9 @@ async function persistNotificationSubscription(
   subscription: SeriesNotificationSubscription,
   uid: string,
 ): Promise<void> {
-  const firebase = browserWindow().firebase;
-  const fieldValue = firebase?.firestore?.FieldValue;
-  if (!fieldValue) throw new Error("Firestore counters are unavailable.");
-  const firestore = notificationFirestore();
-  const reference = notificationCollection(uid)
-    .doc(notificationDocumentId(subscription.slug));
-  const statisticsReference = firestore.collection("seriesStats")
-    .doc(encodeURIComponent(subscription.slug));
-  const delta = await firestore.runTransaction(async (transaction) => {
-    const [existingSubscription, existingStatistics] = await Promise.all([
-      transaction.get(reference),
-      transaction.get(statisticsReference),
-    ]);
-    const wasCounted = existingSubscription.exists &&
-      existingSubscription.data()?.[FIRESTORE_MARKER] === true;
-    const delta = wasCounted ? 0 : 1;
-    const statistics = existingStatistics.exists ? existingStatistics.data() ?? {} : {};
-    const count = (field: "views" | "bookmarks" | "notifications") => {
-      const value = statistics[field];
-      return typeof value === "number" && Number.isSafeInteger(value) && value >= 0
-        ? value
-        : 0;
-    };
-    const currentNotifications = count("notifications");
-    const nextNotifications = currentNotifications + delta;
-
-    transaction.set(reference, subscriptionPayload(subscription), { merge: true });
-    if (delta !== 0 || !existingStatistics.exists) {
-      transaction.set(statisticsReference, {
-        views: count("views"),
-        bookmarks: count("bookmarks"),
-        notifications: delta
-          ? fieldValue.increment(delta)
-          : nextNotifications,
-      }, { merge: true });
-    }
-    return delta;
-  });
-  await reconcilePendingSeriesStatisticCount(subscription.slug, "notifications", delta);
+  await notificationCollection(uid)
+    .doc(notificationDocumentId(subscription.slug))
+    .set(subscriptionPayload(subscription), { merge: true });
 }
 
 export async function removeSeriesNotificationSubscription(
@@ -422,7 +366,9 @@ export async function removeSeriesNotificationSubscription(
 ): Promise<SeriesNotificationSubscription[]> {
   const normalizedSlug = normalizeSlug(slug);
   if (uid) notificationLoadCache.delete(uid);
-  const next = readLocalSubscriptions().filter((item) => item.slug !== normalizedSlug);
+  const previous = readLocalSubscriptions();
+  const wasSubscribed = previous.some((item) => item.slug === normalizedSlug);
+  const next = previous.filter((item) => item.slug !== normalizedSlug);
   if (uid) queueNotificationDeletion(uid, normalizedSlug);
   try {
     writeLocalSubscriptions(next, false);
@@ -431,6 +377,13 @@ export async function removeSeriesNotificationSubscription(
     throw error;
   }
   try {
+    if (wasSubscribed) {
+      try {
+        await adjustCachedSeriesStatistic(normalizedSlug, "notifications", -1);
+      } catch (error) {
+        console.warn("Cached series notification count could not be updated.", error);
+      }
+    }
     if (uid) {
       await removeNotificationSubscription(normalizedSlug, uid);
       clearNotificationDeletion(uid, normalizedSlug);
@@ -439,8 +392,6 @@ export async function removeSeriesNotificationSubscription(
         loadedAt: Date.now(),
         subscriptions: next,
       });
-    } else {
-      await reconcilePendingSeriesStatisticCount(normalizedSlug, "notifications", -1);
     }
   } catch (error) {
     window.dispatchEvent(new Event(SERIES_NOTIFICATIONS_UPDATED_EVENT));
@@ -451,42 +402,9 @@ export async function removeSeriesNotificationSubscription(
 }
 
 async function removeNotificationSubscription(slug: string, uid: string): Promise<void> {
-  const firebase = browserWindow().firebase;
-  const fieldValue = firebase?.firestore?.FieldValue;
-  if (!fieldValue) throw new Error("Firestore counters are unavailable.");
-  const firestore = notificationFirestore();
-  const reference = notificationCollection(uid).doc(notificationDocumentId(slug));
-  const statisticsReference = firestore.collection("seriesStats")
-    .doc(encodeURIComponent(slug));
-  const delta = await firestore.runTransaction(async (transaction) => {
-    const [existingSubscription, existingStatistics] = await Promise.all([
-      transaction.get(reference),
-      transaction.get(statisticsReference),
-    ]);
-    const wasCounted = existingSubscription.exists &&
-      existingSubscription.data()?.[FIRESTORE_MARKER] === true;
-    const statistics = existingStatistics.exists ? existingStatistics.data() ?? {} : {};
-    const count = (field: "views" | "bookmarks" | "notifications") => {
-      const value = statistics[field];
-      return typeof value === "number" && Number.isSafeInteger(value) && value >= 0
-        ? value
-        : 0;
-    };
-    const currentNotifications = count("notifications");
-
-    if (existingSubscription.exists) transaction.delete(reference);
-    if (wasCounted || !existingStatistics.exists) {
-      transaction.set(statisticsReference, {
-        views: count("views"),
-        bookmarks: count("bookmarks"),
-        notifications: wasCounted && currentNotifications > 0
-          ? fieldValue.increment(-1)
-          : currentNotifications,
-      }, { merge: true });
-    }
-    return wasCounted && currentNotifications > 0 ? -1 : 0;
-  });
-  await reconcilePendingSeriesStatisticCount(slug, "notifications", delta);
+  await notificationCollection(uid)
+    .doc(notificationDocumentId(slug))
+    .delete();
 }
 
 function timestampValue(value: unknown): number {

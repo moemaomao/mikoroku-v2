@@ -43,8 +43,8 @@ import {
   SERIES_NOTIFICATIONS_STORAGE_KEY,
 } from "../lib/series-notifications";
 import {
+  adjustCachedSeriesStatistic,
   getCachedSeriesStatistics,
-  recordPendingSeriesStatisticCount,
   recordSeriesViewInCache,
   syncSeriesStatisticsForVisit,
   type SeriesStatistics,
@@ -55,6 +55,10 @@ import {
   incrementBookmark,
 } from "../../lib/stats-api";
 import { setCachedBookmarkCount } from "../lib/reading-stats-cache";
+import {
+  invalidateBookmarkSync,
+  markBookmarkSyncFresh,
+} from "../../lib/bookmark-sync";
 import { setLocalStorageCacheItem } from "../lib/local-storage-cache";
 import {
   ensureSeriesTracked,
@@ -2555,11 +2559,6 @@ export default function DetailPageContent({
     if (notificationsEnabled) {
       setNotificationsEnabled(false);
       void (async () => {
-        try {
-          await recordPendingSeriesStatisticCount(slug, "notifications", -1);
-        } catch (error) {
-          console.warn("Cached series notification count could not be updated.", error);
-        }
         await removeSeriesNotificationSubscription(slug, uid);
       })().catch((error: unknown) => {
         console.error("Series notification preference could not be removed from Firestore.", error);
@@ -2596,7 +2595,7 @@ export default function DetailPageContent({
 
     void (async () => {
       try {
-        await recordPendingSeriesStatisticCount(slug, "notifications", 1);
+        await adjustCachedSeriesStatistic(slug, "notifications", 1);
       } catch (error) {
         console.warn("Cached series notification count could not be updated.", error);
       }
@@ -2670,28 +2669,35 @@ export default function DetailPageContent({
         if (!firestore) throw new Error("Bookmark synchronization is unavailable.");
         const bookmarkReference = firestore.collection("users").doc(uid)
           .collection("bookmarks").doc(key);
-        const firestoreDelta = await firestore.runTransaction(async (transaction) => {
-          const bookmarkSnapshot = await transaction.get(bookmarkReference);
-          const previousBookmark = bookmarkSnapshot.exists ? bookmarkSnapshot.data() ?? {} : {};
-          const wasCounted = bookmarkSnapshot.exists &&
-            previousBookmark.slug === slug &&
-            previousBookmark.seriesNotification !== true;
-          const willBeCounted = isSaved && previousBookmark.seriesNotification !== true;
-          const delta = Number(willBeCounted) - Number(wasCounted);
+        let firestoreDelta: number;
+        try {
+          firestoreDelta = await firestore.runTransaction(async (transaction) => {
+            const bookmarkSnapshot = await transaction.get(bookmarkReference);
+            const previousBookmark = bookmarkSnapshot.exists ? bookmarkSnapshot.data() ?? {} : {};
+            const wasCounted = bookmarkSnapshot.exists &&
+              previousBookmark.slug === slug &&
+              previousBookmark.seriesNotification !== true;
+            const willBeCounted = isSaved && previousBookmark.seriesNotification !== true;
+            const delta = Number(willBeCounted) - Number(wasCounted);
 
-          if (isSaved) {
-            transaction.set(bookmarkReference, {
-              title: manga.title,
-              img: manga.cover || manga.img || "",
-              slug,
-              addedAt: Date.now(),
-              updatedAt: Date.now(),
-            }, { merge: true });
-          } else if (bookmarkSnapshot.exists) {
-            transaction.delete(bookmarkReference);
-          }
-          return delta;
-        });
+            if (isSaved) {
+              transaction.set(bookmarkReference, {
+                title: manga.title,
+                img: manga.cover || manga.img || "",
+                slug,
+                addedAt: Date.now(),
+                updatedAt: Date.now(),
+              }, { merge: true });
+            } else if (bookmarkSnapshot.exists) {
+              transaction.delete(bookmarkReference);
+            }
+            return delta;
+          });
+          markBookmarkSyncFresh(uid);
+        } catch (error) {
+          invalidateBookmarkSync(uid);
+          throw error;
+        }
         if (firestoreDelta > 0) {
           try {
             return await incrementBookmark(slug);

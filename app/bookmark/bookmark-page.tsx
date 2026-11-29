@@ -6,6 +6,11 @@ import { setLocalStorageCacheItem } from "../lib/local-storage-cache";
 import { setCachedBookmarkCount } from "../lib/reading-stats-cache";
 import { decrementBookmark, incrementBookmark } from "../../lib/stats-api";
 import { markLocalBookmarksUpdated } from "../../lib/reading-stats";
+import {
+  hasFreshBookmarkSync,
+  invalidateBookmarkSync,
+  markBookmarkSyncFresh,
+} from "../../lib/bookmark-sync";
 import GlobalAuth from "../global-auth";
 import { initializeFirebaseClient, loadFirestoreMangaCatalog } from "../lib/firebase-client";
 import {
@@ -230,28 +235,35 @@ async function syncBookmarkDocument(
   const firestore = firebase.firestore();
   const reference = getFirestoreCollection(user).doc(normalizeTitle(bookmark.title));
 
-  const delta = await firestore.runTransaction(async (transaction) => {
-    const bookmarkSnapshot = await transaction.get(reference);
-    const previousBookmark = bookmarkSnapshot.exists
-      ? bookmarkSnapshot.data() ?? {}
-      : {};
-    const wasCounted = bookmarkSnapshot.exists &&
-      previousBookmark.slug === bookmark.slug &&
-      previousBookmark.seriesNotification !== true;
-    const willBeCounted = !remove && previousBookmark.seriesNotification !== true;
-    const countDelta = Number(willBeCounted) - Number(wasCounted);
+  let delta: number;
+  try {
+    delta = await firestore.runTransaction(async (transaction) => {
+      const bookmarkSnapshot = await transaction.get(reference);
+      const previousBookmark = bookmarkSnapshot.exists
+        ? bookmarkSnapshot.data() ?? {}
+        : {};
+      const wasCounted = bookmarkSnapshot.exists &&
+        previousBookmark.slug === bookmark.slug &&
+        previousBookmark.seriesNotification !== true;
+      const willBeCounted = !remove && previousBookmark.seriesNotification !== true;
+      const countDelta = Number(willBeCounted) - Number(wasCounted);
 
-    if (remove) {
-      if (bookmarkSnapshot.exists) transaction.delete(reference);
-    } else {
-      transaction.set(reference, {
-        ...bookmark,
-        addedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      }, { merge: true });
-    }
-    return countDelta;
-  });
+      if (remove) {
+        if (bookmarkSnapshot.exists) transaction.delete(reference);
+      } else {
+        transaction.set(reference, {
+          ...bookmark,
+          addedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        }, { merge: true });
+      }
+      return countDelta;
+    });
+    markBookmarkSyncFresh(user.uid);
+  } catch (error) {
+    invalidateBookmarkSync(user.uid);
+    throw error;
+  }
 
   if (delta > 0) {
     try {
@@ -455,6 +467,11 @@ export default function BookmarkPage() {
       setAuthStatus("logged-in");
       void loadAccountNotifications(user.uid);
       const local = readLocalBookmarks();
+      if (hasFreshBookmarkSync(user.uid)) {
+        if (active) setBookmarks(local);
+        void setCachedBookmarkCount(user.uid, local.length);
+        return;
+      }
       try {
         const snapshot = await getFirestoreCollection(user).orderBy("updatedAt", "desc").get();
         const remote = new Map<string, Bookmark>();
@@ -482,10 +499,12 @@ export default function BookmarkPage() {
           (b.updatedAt || b.addedAt) - (a.updatedAt || a.addedAt),
         );
         localStorage.setItem("mangaBookmarks", JSON.stringify(merged));
+        markBookmarkSyncFresh(user.uid);
         markLocalBookmarksUpdated();
         void setCachedBookmarkCount(user.uid, merged.length);
         if (active) setBookmarks(merged);
       } catch (error) {
+        invalidateBookmarkSync(user.uid);
         console.error("Bookmark Firestore gagal dimuat; menggunakan data lokal.", error);
         if (active) {
           setAuthStatus("unavailable");

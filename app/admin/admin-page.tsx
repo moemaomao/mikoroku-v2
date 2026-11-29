@@ -450,9 +450,7 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-/** Repair Blogger/Google URLs that were line-wrapped or split mid-path when pasted */
 function repairBrokenImageUrls(content: string): string {
-  // 1) Join lines that are continuations of a previous unfinished URL
   const lines = content.split(/\r?\n/);
   const joined: string[] = [];
   for (const raw of lines) {
@@ -479,12 +477,10 @@ function repairBrokenImageUrls(content: string): string {
   }
   let result = joined.join("\n");
 
-  // 2) Remove horizontal spaces inside a URL path (do NOT touch newlines between URLs)
   for (let i = 0; i < 8; i++) {
     const next = result.replace(
       /(https?:\/\/(?:blogger\.)?googleusercontent\.com\/[^\s"'<>]*?)[^\S\r\n]+([^\s"'<>]+)/gi,
       (full, a, b) => {
-        // never glue a finished image URL onto the next http URL
         if (/\.(jpe?g|png|gif|webp|bmp|avif)$/i.test(a) && /^https?:/i.test(b)) return full;
         if (/^https?:/i.test(b) && /googleusercontent|blogspot|ggpht/i.test(b)) return full;
         return a + b;
@@ -498,7 +494,6 @@ function repairBrokenImageUrls(content: string): string {
 
 function extractChapterImageUrls(content: string): string[] {
   try {
-    // Hard limit input size to prevent main-thread freeze / crash
     const safeContent = typeof content === "string" ? content.slice(0, 500_000) : "";
     if (!safeContent.trim()) return [];
 

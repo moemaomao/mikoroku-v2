@@ -797,7 +797,7 @@ function HeaderContents() {
       if (event.key === SERIES_NOTIFICATIONS_STORAGE_KEY) refresh();
     };
     void refreshSeriesUpdates();
-    const interval = window.setInterval(refreshLatest, 5 * 60 * 1000);
+    const interval = window.setInterval(refreshLatest, 15 * 60 * 1000);
     window.addEventListener("storage", handleStorage);
     window.addEventListener(SERIES_NOTIFICATIONS_UPDATED_EVENT, refresh);
     window.addEventListener(AUTH_USER_CHANGE_EVENT, refresh);
