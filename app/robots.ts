@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         "/admin",
         "/api",
-        "/bookmark",
+        "/library",
         "/global-settings",
         "/history",
         "/leaderboard",

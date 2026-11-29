@@ -139,7 +139,7 @@ export function SiteSidebar({
           <SidebarLink href="/novel-list" icon="book" onClick={closeOnMobile}>Novel List</SidebarLink>
           <SidebarLink href="/hentai-list" icon="book" onClick={closeOnMobile}>Hentai List</SidebarLink>
           <SidebarLink href="/genre-list" icon="grid" onClick={closeOnMobile}>Genre List</SidebarLink>
-          <SidebarLink href="/bookmark" icon="library" onClick={closeOnMobile}>Library</SidebarLink>
+          <SidebarLink href="/library" icon="library" onClick={closeOnMobile}>Library</SidebarLink>
           <SidebarLink href="/history" icon="history" onClick={closeOnMobile}>History</SidebarLink>
           <SidebarLink href="/commission" icon="commission" onClick={closeOnMobile}>Commission</SidebarLink>
           <SidebarLink href="/leaderboard" icon="trophy" onClick={closeOnMobile}>Top Comments</SidebarLink>

@@ -1091,7 +1091,7 @@ function HeaderContents() {
             <button
               id="headerBookmarkBtn"
               type="button"
-              aria-label="Library"
+              aria-label="Bookmark"
               aria-expanded={bookmarksOpen}
               onClick={() => {
                 setBookmarks(readBookmarks());
@@ -1100,10 +1100,18 @@ function HeaderContents() {
               }}
               className={`${desktopActionClass} min-[769px]:border-amber-300/30 min-[769px]:bg-amber-500/10 min-[769px]:hover:border-amber-300/55 min-[769px]:hover:bg-amber-500/20`}
             >
-              <svg id="headerBookmarkIcon" className="h-6 w-6" viewBox="0 0 24 24" fill={hasBookmarks ? "#ffcc00" : "none"} stroke={hasBookmarks ? (dark ? "#ffffff" : "#111827") : "currentColor"} strokeWidth="2" aria-hidden="true">
+              <svg
+                id="headerBookmarkIcon"
+                className={`h-6 w-6 transition-all duration-300 ${bookmarksOpen ? "scale-110" : "scale-100"} ${hasBookmarks ? "text-[#ffcc00]" : ""}`}
+                viewBox="0 0 24 24"
+                fill={hasBookmarks ? "#ffcc00" : "none"}
+                stroke={hasBookmarks ? (dark ? "#ffffff" : "#111827") : "currentColor"}
+                strokeWidth="2"
+                aria-hidden="true"
+              >
                 <path d="M6 4h12v18l-6-4-6 4V4z" />
               </svg>
-              <span className="hidden min-[769px]:inline">Library</span>
+              <span className="hidden min-[769px]:inline">Bookmark</span>
             </button>
             {bookmarksOpen && (
               <div
@@ -1142,7 +1150,7 @@ function HeaderContents() {
 
           <a
             id="headerSeriesNotifications"
-            href="/bookmark?view=notifications"
+            href="/library?view=notifications"
             aria-label={unreadSeriesUpdates
               ? `Notifikasi update seri, ${unreadSeriesUpdates} belum dibaca`
               : "Notifikasi update seri"}
@@ -1220,9 +1228,9 @@ function HeaderContents() {
                         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-rose-500/10 text-rose-500"><Icon name="trophy" className="h-4 w-4" /></span>
                         My Stats
                       </a>
-                      <a href="/bookmark" onClick={closeAuth} className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-inherit no-underline transition hover:bg-black/5 dark:hover:bg-white/[0.07]">
+                      <a href="/library" onClick={closeAuth} className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-inherit no-underline transition hover:bg-black/5 dark:hover:bg-white/[0.07]">
                         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-amber-500/10 text-amber-500"><Icon name="bookmark" className="h-4 w-4" /></span>
-                        Library
+                        Bookmark
                       </a>
                       <button type="button" onClick={handleNotifications} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-black/5 dark:hover:bg-white/[0.07]">
                         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-violet-500/10 text-violet-500"><Icon name="bell" className="h-4 w-4" /></span>

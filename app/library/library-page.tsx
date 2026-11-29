@@ -345,7 +345,7 @@ function bookmarkFromFirestore(document: {
   };
 }
 
-export default function BookmarkPage() {
+export default function LibraryPage() {
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const [activeView, setActiveView] = useState<"bookmarks" | "notifications">("bookmarks");
   const [notificationSubscriptions, setNotificationSubscriptions] = useState<SeriesNotificationSubscription[]>([]);
@@ -734,13 +734,13 @@ export default function BookmarkPage() {
             <i className={`fas ${authStatus === "logged-in" ? "fa-cloud" : "fa-info-circle"}`} aria-hidden="true" />
             <div>
               {authStatus === "logged-in" ? (
-                <><strong>Tersinkron:</strong> Seri di Library tersimpan di akun dan bisa diakses di device lain.</>
+                <><strong>Tersinkron:</strong> Seri di Bookmark tersimpan di akun dan bisa diakses di device lain.</>
               ) : authStatus === "loading" ? (
-                <>Memeriksa status akun. Library tetap tersedia secara lokal.</>
+                <>Memeriksa status akun. Bookmark tetap tersedia secara lokal.</>
               ) : authStatus === "unavailable" ? (
-                <>Layanan akun tidak tersedia. Library hanya tersimpan di perangkat ini.</>
+                <>Layanan akun tidak tersedia. Bookmark hanya tersimpan di perangkat ini.</>
               ) : (
-                <><strong>Tips:</strong> Login agar Library tetap tersedia saat ganti perangkat atau membersihkan data browser. Tanpa login, Library tersimpan di perangkat ini.</>
+                <><strong>Tips:</strong> Login agar Bookmark tetap tersedia saat ganti perangkat atau membersihkan data browser. Tanpa login, Bookmark tersimpan di perangkat ini.</>
               )}
             </div>
           </div>
@@ -754,7 +754,7 @@ export default function BookmarkPage() {
               onClick={() => selectView("bookmarks")}
             >
               <i className="fas fa-bookmark" aria-hidden="true" />
-              <span>Library</span>
+              <span>Bookmark</span>
               <span className="bookmark-tab-count">{visibleBookmarks.length}</span>
             </button>
             <button
@@ -764,7 +764,7 @@ export default function BookmarkPage() {
               onClick={() => selectView("notifications")}
             >
               <i className="fas fa-bell" aria-hidden="true" />
-              <span>Notifikasi</span>
+              <span>Notification</span>
               {displayedUpdates.some((update) => update.unread) && (
                 <span className="bookmark-tab-badge" aria-label={`${displayedUpdates.filter((update) => update.unread).length} update belum dibaca`}>
                   {displayedUpdates.filter((update) => update.unread).length}
@@ -777,7 +777,7 @@ export default function BookmarkPage() {
             visibleBookmarks.length === 0 ? (
               <div className="bookmark-empty">
                 <i className="far fa-bookmark" aria-hidden="true" />
-                <h2>Library kamu masih kosong</h2>
+                <h2>Bookmark kamu masih kosong</h2>
               </div>
             ) : (
               <ul className="bookmark-list">

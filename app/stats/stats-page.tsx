@@ -2271,7 +2271,7 @@ export default function ReadingStatsPage({ uid }: { uid: string }) {
                 <section className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-4">
                   <StatsCard label="Series tracked" value={progress.length.toLocaleString()} detail="Tracked manga + novels" icon="▤" tone="rose" />
                   <StatsCard label="Chapters read" value={stats.totalChaptersRead.toLocaleString()} detail="Lifetime chapter total" icon="▣" tone="amber" />
-                  <StatsCard label="Bookmarks" value={stats.bookmarksCount === null ? "—" : stats.bookmarksCount.toLocaleString()} detail={stats.bookmarksCount === null ? "Not publicly available" : "Saved series"} icon="☆" tone="violet" />
+                  <StatsCard label="Library" value={stats.bookmarksCount === null ? "—" : stats.bookmarksCount.toLocaleString()} detail={stats.bookmarksCount === null ? "Not publicly available" : "Saved series"} icon="☆" tone="violet" />
                   <StatsCard label="Progress" value={averageProgress === null ? "—" : `${averageProgress}%`} detail={`${knownSeriesProgress.length} series with data`} icon="◔" tone="blue" />
                   <StatsCard label="Chapter opens" value={totalWeeklyChapters.toLocaleString()} detail={`${activeDays} active days this week`} icon="↗" tone="cyan" />
                   <StatsCard label="Manga" value={mangaCount.toLocaleString()} detail="Manga with progress" icon="▣" tone="emerald" />

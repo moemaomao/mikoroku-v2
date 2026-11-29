@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import BookmarkClient from "./bookmark-client";
-import "./bookmark.css";
+import LibraryClient from "./library-client";
+import "./library.css";
 
 export const dynamic = "force-static";
 
@@ -8,10 +8,10 @@ export const metadata: Metadata = {
   title: "Library - Mikoroku",
   description: "Koleksi seri manga yang disimpan di Library Mikoroku.",
   alternates: {
-    canonical: "https://mikoroku.com/bookmark",
+    canonical: "https://mikoroku.com/library",
   },
 };
 
-export default function BookmarkRoute() {
-  return <BookmarkClient />;
+export default function LibraryRoute() {
+  return <LibraryClient />;
 }

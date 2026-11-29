@@ -41,7 +41,17 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/bookmark.html",
-        destination: "/bookmark",
+        destination: "/library",
+        permanent: true,
+      },
+      {
+        source: "/bookmark",
+        destination: "/library",
+        permanent: true,
+      },
+      {
+        source: "/bookmark/:path*",
+        destination: "/library/:path*",
         permanent: true,
       },
       {
