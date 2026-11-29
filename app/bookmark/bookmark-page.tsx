@@ -725,28 +725,28 @@ export default function BookmarkPage() {
       <MangaDataProvider />
       <SiteHeader />
       <main className="bookmark-route route-page-background">
-        <section className="bookmark-container" aria-labelledby="bookmark-title">
+        <section className="bookmark-container" aria-labelledby="library-title">
           <header className="bookmark-header">
-            <h1 id="bookmark-title"><i className="fas fa-bookmark" aria-hidden="true" /> Bookmark</h1>
+            <h1 id="library-title"><i className="fas fa-bookmark" aria-hidden="true" /> Library</h1>
           </header>
 
           <div className={`bookmark-notice ${authStatus === "logged-in" ? "logged-in" : "guest"}`} role="status">
             <i className={`fas ${authStatus === "logged-in" ? "fa-cloud" : "fa-info-circle"}`} aria-hidden="true" />
             <div>
               {authStatus === "logged-in" ? (
-                <><strong>Tersinkron:</strong> Bookmark kamu tersimpan di akun dan bisa diakses di device lain.</>
+                <><strong>Tersinkron:</strong> Seri di Library tersimpan di akun dan bisa diakses di device lain.</>
               ) : authStatus === "loading" ? (
-                <>Memeriksa status akun. Bookmark tetap tersedia secara lokal.</>
+                <>Memeriksa status akun. Library tetap tersedia secara lokal.</>
               ) : authStatus === "unavailable" ? (
-                <>Layanan akun tidak tersedia. Bookmark hanya tersimpan di perangkat ini.</>
+                <>Layanan akun tidak tersedia. Library hanya tersimpan di perangkat ini.</>
               ) : (
-                <><strong>Tips:</strong> Login agar bookmark tetap tersedia saat ganti perangkat atau membersihkan data browser. Tanpa login, bookmark tersimpan di perangkat ini.</>
+                <><strong>Tips:</strong> Login agar Library tetap tersedia saat ganti perangkat atau membersihkan data browser. Tanpa login, Library tersimpan di perangkat ini.</>
               )}
             </div>
           </div>
 
           {syncError && <p className="bookmark-sync-error" role="alert">{syncError}</p>}
-          <nav className="bookmark-tabs" aria-label="Bookmark and notifications">
+          <nav className="bookmark-tabs" aria-label="Library and notifications">
             <button
               type="button"
               className={`bookmark-tab${activeView === "bookmarks" ? " active" : ""}`}
@@ -754,7 +754,7 @@ export default function BookmarkPage() {
               onClick={() => selectView("bookmarks")}
             >
               <i className="fas fa-bookmark" aria-hidden="true" />
-              <span>Seri bookmark</span>
+              <span>Library</span>
               <span className="bookmark-tab-count">{visibleBookmarks.length}</span>
             </button>
             <button
@@ -777,7 +777,7 @@ export default function BookmarkPage() {
             visibleBookmarks.length === 0 ? (
               <div className="bookmark-empty">
                 <i className="far fa-bookmark" aria-hidden="true" />
-                <h2>Bookmark kosong</h2>
+                <h2>Library kamu masih kosong</h2>
               </div>
             ) : (
               <ul className="bookmark-list">
@@ -800,7 +800,7 @@ export default function BookmarkPage() {
                     <button
                       className="bookmark-remove"
                       type="button"
-                      aria-label={`Hapus bookmark ${bookmark.title}`}
+                      aria-label={`Hapus ${bookmark.title} dari Library`}
                       disabled={removing === bookmark.title}
                       onClick={() => void removeBookmark(bookmark)}
                     >

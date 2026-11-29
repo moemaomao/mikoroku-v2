@@ -1091,7 +1091,7 @@ function HeaderContents() {
             <button
               id="headerBookmarkBtn"
               type="button"
-              aria-label="Bookmark"
+              aria-label="Library"
               aria-expanded={bookmarksOpen}
               onClick={() => {
                 setBookmarks(readBookmarks());
@@ -1103,7 +1103,7 @@ function HeaderContents() {
               <svg id="headerBookmarkIcon" className="h-6 w-6" viewBox="0 0 24 24" fill={hasBookmarks ? "#ffcc00" : "none"} stroke={hasBookmarks ? (dark ? "#ffffff" : "#111827") : "currentColor"} strokeWidth="2" aria-hidden="true">
                 <path d="M6 4h12v18l-6-4-6 4V4z" />
               </svg>
-              <span className="hidden min-[769px]:inline">Bookmark</span>
+              <span className="hidden min-[769px]:inline">Library</span>
             </button>
             {bookmarksOpen && (
               <div
@@ -1111,7 +1111,7 @@ function HeaderContents() {
                 className="absolute right-0 top-full z-[10000] mt-2 max-h-[min(70vh,480px)] w-[min(calc(100vw-1rem),280px)] min-w-[200px] overflow-y-auto rounded-lg border border-black/[0.06] bg-white/95 py-1.5 shadow-lg backdrop-blur-xl dark:border-white/[0.08] dark:bg-black/90"
               >
                 {bookmarks.length === 0 ? (
-                  <div className="px-4 py-3 text-center text-[13px] text-zinc-600 dark:text-zinc-300">You have no bookmarks yet!</div>
+                  <div className="px-4 py-3 text-center text-[13px] text-zinc-600 dark:text-zinc-300">Your Library is empty.</div>
                 ) : bookmarks.map((bookmark) => {
                   const key = normalizeTitle(bookmark.title);
                   const image = bookmark.img || getMangaEntry(window.mangaData?.[key])?.img ||
@@ -1222,7 +1222,7 @@ function HeaderContents() {
                       </a>
                       <a href="/bookmark" onClick={closeAuth} className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-inherit no-underline transition hover:bg-black/5 dark:hover:bg-white/[0.07]">
                         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-amber-500/10 text-amber-500"><Icon name="bookmark" className="h-4 w-4" /></span>
-                        Bookmarks
+                        Library
                       </a>
                       <button type="button" onClick={handleNotifications} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-black/5 dark:hover:bg-white/[0.07]">
                         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-violet-500/10 text-violet-500"><Icon name="bell" className="h-4 w-4" /></span>
@@ -1283,7 +1283,7 @@ function HeaderContents() {
                       <div className="min-w-0 flex-1 text-left">
                         <h2 className="text-sm font-bold">Welcome to Mikoroku</h2>
                         <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                          Sign in to sync your reading and bookmarks.
+                          Sign in to sync your reading and Library.
                         </p>
                       </div>
                     </div>

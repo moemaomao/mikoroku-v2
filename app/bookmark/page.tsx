@@ -5,8 +5,8 @@ import "./bookmark.css";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: "Bookmark - Mikoroku",
-  description: "Daftar manga yang disimpan di bookmark Mikoroku.",
+  title: "Library - Mikoroku",
+  description: "Koleksi seri manga yang disimpan di Library Mikoroku.",
   alternates: {
     canonical: "https://mikoroku.com/bookmark",
   },
