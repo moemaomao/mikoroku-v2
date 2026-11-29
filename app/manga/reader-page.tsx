@@ -39,6 +39,21 @@ type ReadingDirection = "ltr" | "rtl";
 type NovelPattern = "vine-scroll" | "lotus-vines" | "kawung-blossom" | "fantasy-flora" | "megamendung-rose" | "garden-flowers";
 type NovelPatternColor = "white" | "rose" | "purple" | "gold" | "cyan";
 type NovelBackgroundColor = "transparent" | "dark" | "warm" | "purple";
+const novelFontOptions = [
+  { value: "Arial, sans-serif", label: "Arial" },
+  { value: "Roboto, sans-serif", label: "Roboto" },
+  { value: "Nunito, sans-serif", label: "Nunito" },
+  { value: "Patrick Hand, cursive", label: "Patrick Hand" },
+  { value: "Caveat, cursive", label: "Caveat" },
+  { value: "Kodchasan, sans-serif", label: "Kodchasan" },
+] as const;
+type NovelFontFamily = (typeof novelFontOptions)[number]["value"];
+const defaultNovelFontFamily: NovelFontFamily = "Roboto, sans-serif";
+
+function isNovelFontFamily(value: string | null): value is NovelFontFamily {
+  return novelFontOptions.some((option) => option.value === value);
+}
+
 type ChapterRecord = {
   id?: string;
   num?: string | number;
@@ -1369,7 +1384,7 @@ export default function ReaderPage({
   const [imageFit, setImageFit] = useState<MangaImageFit>("fit_width");
   const [readingDirection, setReadingDirection] = useState<ReadingDirection>("ltr");
   const [fontSize, setFontSize] = useState(18);
-  const [fontFamily, setFontFamily] = useState("Georgia, serif");
+  const [fontFamily, setFontFamily] = useState<NovelFontFamily>(defaultNovelFontFamily);
   const [columnWidth, setColumnWidth] = useState<"narrow" | "medium" | "wide">("medium");
   const [novelPattern, setNovelPattern] = useState<NovelPattern>("vine-scroll");
   const [novelPatternColor, setNovelPatternColor] = useState<NovelPatternColor>("white");
@@ -1586,7 +1601,14 @@ export default function ReaderPage({
     }
     const storedFontSize = Number(localStorage.getItem("novelFontSize"));
     if (storedFontSize >= 14 && storedFontSize <= 28) setFontSize(storedFontSize);
-    setFontFamily(localStorage.getItem("novelFontFamily") || "Georgia, serif");
+    const storedFontFamily = localStorage.getItem("novelFontFamily");
+    const selectedFontFamily = isNovelFontFamily(storedFontFamily)
+      ? storedFontFamily
+      : defaultNovelFontFamily;
+    setFontFamily(selectedFontFamily);
+    if (storedFontFamily !== selectedFontFamily) {
+      localStorage.setItem("novelFontFamily", selectedFontFamily);
+    }
     const storedColumn = localStorage.getItem("novelColumn");
     if (storedColumn === "narrow" || storedColumn === "medium" || storedColumn === "wide") {
       setColumnWidth(storedColumn);
@@ -2366,7 +2388,7 @@ export default function ReaderPage({
     localStorage.setItem("novelFontSize", String(value));
   }
 
-  function updateFontFamily(value: string) {
+  function updateFontFamily(value: NovelFontFamily) {
     setFontFamily(value);
     localStorage.setItem("novelFontFamily", value);
   }
@@ -3206,16 +3228,13 @@ export default function ReaderPage({
           </label>
           <label className="reader-setting-block flex min-h-[54px] w-full items-center justify-between gap-3.5 border-b border-black/10 py-2.5 text-left dark:border-white/10">
             <span className="text-[13px] font-semibold">Font family</span>
-            <select className="min-h-9 max-w-[150px] rounded-lg border border-black/15 bg-white px-2.5 text-xs dark:border-white/15 dark:bg-[#191a20]" value={fontFamily} onChange={(event) => updateFontFamily(event.target.value)}>
-              <option value="Georgia, serif">Classic (Georgia)</option>
-              <option value="Lora, serif">Lora</option>
-              <option value="Merriweather, serif">Merriweather</option>
-              <option value="Arial, sans-serif">Arial</option>
-              <option value="Roboto, sans-serif">Roboto</option>
-              <option value="Open Sans, sans-serif">Open Sans</option>
-              <option value="Nunito, sans-serif">Nunito</option>
-              <option value="Patrick Hand, cursive">Patrick Hand</option>
-              <option value="Caveat, cursive">Caveat</option>
+            <select className="min-h-9 max-w-[150px] rounded-lg border border-black/15 bg-white px-2.5 text-xs dark:border-white/15 dark:bg-[#191a20]" value={fontFamily} onChange={(event) => {
+              const value = event.target.value;
+              if (isNovelFontFamily(value)) updateFontFamily(value);
+            }}>
+              {novelFontOptions.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
             </select>
           </label>
           <label className="reader-setting-block flex min-h-[54px] w-full items-center justify-between gap-3.5 border-b border-black/10 py-2.5 text-left dark:border-white/10">

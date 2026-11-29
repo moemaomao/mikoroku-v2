@@ -145,7 +145,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Roboto:wght@400;500&family=Open+Sans:wght@400;600&family=Nunito:wght@400;600;700&family=Patrick+Hand&family=Caveat:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Nunito:wght@400;600;700&family=Patrick+Hand&family=Caveat:wght@400;500;600;700&display=swap"
         />
         <link
           rel="stylesheet"

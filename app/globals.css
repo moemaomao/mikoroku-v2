@@ -273,7 +273,7 @@ html.light .reader-page .reader-fullscreen-button:hover {
 }
 
 .reader-page .reader-accent-toolbar .reader-title-block strong {
-  color: #ffffff !important;
+  color: color-mix(in srgb, var(--mikoroku-reader-accent, #e8798f) 65%, #ffffff) !important;
 }
 
 .reader-page .reader-accent-toolbar .reader-title-block > span:last-child {
@@ -300,7 +300,7 @@ html.light .reader-page .reader-accent-toolbar .reader-kind-label {
 }
 
 html.light .reader-page .reader-accent-toolbar .reader-title-block strong {
-  color: #1e293b !important;
+  color: color-mix(in srgb, var(--mikoroku-reader-accent, #e8798f) 70%, #1e293b) !important;
 }
 
 html.light .reader-page .reader-accent-toolbar .reader-title-block > span:last-child {
