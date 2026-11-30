@@ -1140,8 +1140,8 @@ const detailPageClasses = `
   [&_.cover]:h-[130px] [&_.cover]:w-[90px] [&_.cover]:overflow-hidden [&_.cover]:rounded-xl
   [&_.cover_img]:h-full [&_.cover_img]:w-full [&_.cover_img]:object-cover
   [&_.info]:min-w-0 [&_.info]:flex-1
-  [&_.info_h1]:!mb-0 [&_.info_h1]:!max-w-full [&_.info_h1]:!break-words [&_.info_h1]:!text-left [&_.info_h1]:!text-sm [&_.info_h1]:!font-bold [&_.info_h1]:!leading-[1.25] [&_.info_h1]:!text-[#050000] [&_.info_h1]:![text-shadow:none] dark:[&_.info_h1]:!text-white
-  [&_.alt-title]:mt-1 [&_.alt-title]:text-[11px] [&_.alt-title]:text-[#444] [&_.alt-title]:opacity-90 dark:[&_.alt-title]:text-[#ddd]
+  [&_.info_h1]:!mb-0 [&_.info_h1]:!max-w-full [&_.info_h1]:!break-words [&_.info_h1]:!text-left [&_.info_h1]:!text-[13px] [&_.info_h1]:!font-bold [&_.info_h1]:!leading-[1.25] [&_.info_h1]:!text-[#050000] [&_.info_h1]:![text-shadow:none] dark:[&_.info_h1]:!text-white
+  [&_.alt-title]:mt-1 [&_.alt-title]:text-[9px] [&_.alt-title]:text-[#444] [&_.alt-title]:opacity-90 dark:[&_.alt-title]:text-[#ddd] md:[&_.alt-title]:text-[11px]
   [&_.title-divider]:my-[6px] [&_.title-divider]:h-px [&_.title-divider]:w-full [&_.title-divider]:rounded-sm [&_.title-divider]:bg-[rgba(0,0,0,0.1)] dark:[&_.title-divider]:bg-[rgba(255,255,255,0.35)]
   [&_.rating]:mt-1 [&_.rating]:flex [&_.rating]:items-center [&_.rating]:justify-center [&_.rating]:gap-px
   [&_.stars]:inline-flex [&_.stars]:items-center [&_.stars]:gap-0.5 [&_.stars]:text-[11px] [&_.stars]:tracking-[1px] [&_.stars]:text-[#ffd54a]
@@ -1179,7 +1179,7 @@ const detailPageClasses = `
   max-[330px]:[&_.chapter-header]:px-2 max-[330px]:[&_.chapter-header-right]:gap-1 max-[330px]:[&_.source-toggle]:gap-[3px] max-[330px]:[&_.view-toggle]:gap-[3px] max-[330px]:[&_.view-btn]:h-[31px] max-[330px]:[&_.view-btn]:w-[31px] max-[330px]:[&_.view-btn]:min-w-[31px] max-[330px]:[&_.view-btn]:rounded-[7px]
   max-[767px]:[&_.source-toggle]:min-w-0 max-[767px]:[&_.source-toggle]:shrink-0 max-[767px]:[&_.source-toggle]:gap-[6px] max-[767px]:[&_.view-toggle]:min-w-0 max-[767px]:[&_.view-toggle]:shrink-0 max-[767px]:[&_.view-toggle]:gap-[6px] max-[767px]:[&_.view-btn]:h-9 max-[767px]:[&_.view-btn]:w-9 max-[767px]:[&_.view-btn]:min-w-9 max-[767px]:[&_.view-btn]:rounded-[9px]
   md:[&_.container]:my-5 md:[&_.container]:max-w-[720px] md:[&_.container]:rounded-[20px]
-  md:[&_.main]:gap-[30px] md:[&_.main]:px-[30px] md:[&_.main]:pt-[35px] md:[&_.main]:pb-[25px] md:[&_.left-column]:w-[200px] md:[&_.cover]:h-[280px] md:[&_.cover]:w-[200px] md:[&_.info_h1]:!text-2xl md:[&_.bookmark-btn]:px-6 md:[&_.bookmark-btn]:py-[10px] md:[&_.bookmark-btn]:text-sm
+  md:[&_.main]:gap-[30px] md:[&_.main]:px-[30px] md:[&_.main]:pt-[35px] md:[&_.main]:pb-[25px] md:[&_.left-column]:w-[200px] md:[&_.cover]:h-[280px] md:[&_.cover]:w-[200px] md:[&_.info_h1]:!text-[23px] md:[&_.bookmark-btn]:px-6 md:[&_.bookmark-btn]:py-[10px] md:[&_.bookmark-btn]:text-sm
   md:[&_.genres]:grid-cols-[repeat(auto-fit,minmax(110px,1fr))] md:[&_.genres]:mx-0 md:[&_.genres]:w-auto md:[&_.genres]:gap-[10px] md:[&_.genres]:px-0 md:[&_.genres]:py-2 md:[&_.synopsis]:mx-0 md:[&_.synopsis]:mb-6 md:[&_.detail-extra-tags]:mx-0 md:[&_.detail-extra-tags]:mb-4 md:[&_.chapter-header]:px-0
   md:[&_.chapter-grid]:grid-cols-[repeat(6,minmax(0,1fr))] md:[&_.chapter-grid]:gap-[10px] md:[&_.chapter-grid]:px-0 md:[&_.chapter-grid]:pb-10
   md:[&_.content]:grid md:[&_.content]:grid-cols-[200px_minmax(0,1fr)] md:[&_.content]:gap-x-[30px] md:[&_.content]:px-[30px] md:[&_.content]:pt-[35px] md:[&_.main]:contents
@@ -1191,7 +1191,7 @@ const detailPageClasses = `
   md:[&_.chapter-search]:mx-0 md:[&_.chapter-search]:mb-3
   md:[&_.detail-tab-comments]:col-start-2 md:[&_.detail-tab-comments]:my-0 md:[&_.detail-tab-comments]:w-full
   lg:[&_.container]:my-[30px] lg:[&_.container]:max-w-[var(--detail-max-width)] lg:[&_.container]:rounded-3xl lg:[&_.container]:ml-[var(--detail-content-left)] lg:[&_.container]:mr-0 lg:[&_.container]:w-[var(--detail-content-width)]
-  lg:[&_.main]:gap-10 lg:[&_.main]:px-10 lg:[&_.main]:pt-10 lg:[&_.main]:pb-[30px] lg:[&_.left-column]:w-[240px] lg:[&_.cover]:h-[340px] lg:[&_.cover]:w-[240px] lg:[&_.info_h1]:!text-[28px] lg:[&_.detail-item]:text-[14px]
+  lg:[&_.main]:gap-10 lg:[&_.main]:px-10 lg:[&_.main]:pt-10 lg:[&_.main]:pb-[30px] lg:[&_.left-column]:w-[240px] lg:[&_.cover]:h-[340px] lg:[&_.cover]:w-[240px] lg:[&_.info_h1]:!text-[27px] lg:[&_.detail-item]:text-[14px]
   lg:[&_.genres]:py-[15px] lg:[&_.synopsis]:mb-10 lg:[&_.detail-extra-tags]:mb-4
   lg:[&_.chapter-grid]:grid-cols-[repeat(8,minmax(0,1fr))] lg:[&_.chapter-grid]:gap-[10px] lg:[&_.chapter-grid]:px-0 lg:[&_.chapter-grid]:pb-[50px]
   [&_.detail-route-message]:mx-auto [&_.detail-route-message]:my-8 [&_.detail-route-message]:max-w-[1150px] [&_.detail-route-message]:p-5 [&_.detail-route-message]:text-center
