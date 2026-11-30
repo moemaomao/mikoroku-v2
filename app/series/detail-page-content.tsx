@@ -1149,7 +1149,7 @@ const detailPageClasses = `
   [&_.latest-update]:!mb-3 [&_.latest-update]:text-[#019219] dark:[&_.latest-update]:text-[#30c430]
   [&_.bookmark-btn]:inline-flex [&_.bookmark-btn]:w-full [&_.bookmark-btn]:cursor-pointer [&_.bookmark-btn]:items-center [&_.bookmark-btn]:justify-center [&_.bookmark-btn]:gap-1.5 [&_.bookmark-btn]:rounded-lg [&_.bookmark-btn]:border [&_.bookmark-btn]:border-[rgba(0,0,0,0.15)] [&_.bookmark-btn]:bg-[rgba(80,78,78,0.04)] [&_.bookmark-btn]:px-[5px] [&_.bookmark-btn]:py-[3px] [&_.bookmark-btn]:text-[10px] [&_.bookmark-btn]:font-semibold [&_.bookmark-btn]:text-[#050000] [&_.bookmark-btn]:transition-all [&_.bookmark-btn]:duration-300 dark:[&_.bookmark-btn]:border-[rgba(255,255,255,0.18)] dark:[&_.bookmark-btn]:bg-[rgba(156,7,7,0.06)] dark:[&_.bookmark-btn]:text-white [&_.bookmark-btn:hover]:border-[rgba(0,0,0,0.1)] [&_.bookmark-btn:hover]:bg-[rgba(0,0,0,0.06)] dark:[&_.bookmark-btn:hover]:border-[rgba(255,255,255,0.08)] dark:[&_.bookmark-btn:hover]:bg-[rgba(0,0,0,0.35)] [&_.bookmark-btn.bookmarked]:border-[#ffcc00] [&_.bookmark-btn.bookmarked]:bg-[rgba(255,204,0,0.2)] [&_.bookmark-btn.bookmarked]:text-[#ffcc00] dark:[&_.bookmark-btn.bookmarked]:text-[#ffdb4d]
   [&_.status]:mb-[6px] [&_.status]:flex [&_.status]:items-center [&_.status]:gap-1.5 [&_.status]:font-semibold [&_.status]:text-[11px] [&_.status_span]:font-bold [&_.status.ongoing]:text-green-500 [&_.status.completed]:text-sky-300 [&_.status.hiatus]:text-yellow-400 [&_.status.dropped]:text-orange-500 [&_.status.canceled]:text-orange-600 [&_.status.unknown]:text-gray-400 lg:[&_.status]:text-sm
-  [&_.detail-item]:mb-[5px] [&_.detail-item]:flex [&_.detail-item]:items-center [&_.detail-item]:gap-[3px] [&_.detail-item]:text-[11px] [&_.detail-item]:text-[#050000] dark:[&_.detail-item]:text-white [&_.detail-item_i]:w-5 [&_.detail-item_i]:text-center [&_.detail-item_i]:text-[#444] dark:[&_.detail-item_i]:text-[#ddd]
+  [&_.detail-item]:mb-0 [&_.detail-item]:flex [&_.detail-item]:items-center [&_.detail-item]:gap-2.5 [&_.detail-item]:text-[13px] [&_.detail-item]:text-[#050000] dark:[&_.detail-item]:text-white
   [&_.genres]:grid [&_.genres]:grid-cols-4 [&_.genres]:gap-2 [&_.genres]:rounded-[14px] [&_.genres]:px-[14px] [&_.genres]:py-[15px]
   [&_.genre]:block [&_.genre]:overflow-hidden [&_.genre]:truncate [&_.genre]:whitespace-nowrap [&_.genre]:rounded-lg [&_.genre]:border [&_.genre]:border-[rgba(0,0,0,0.1)] [&_.genre]:bg-[rgba(0,0,0,0.06)] [&_.genre]:px-2 [&_.genre]:py-[6px] [&_.genre]:text-center [&_.genre]:text-[11px] [&_.genre]:text-[var(--genre-light-text)] [&_.genre]:no-underline [&_.genre]:transition-[background,border-color,transform] [&_.genre]:duration-200 dark:[&_.genre]:border-[rgba(255,255,255,0.08)] dark:[&_.genre]:bg-[rgba(0,0,0,0.35)] dark:[&_.genre]:text-[var(--genre-accent)] [&_.genre:hover]:-translate-y-px [&_.genre:hover]:bg-[rgba(80,78,78,0.04)]
   [&_.detail-extra-tags]:mx-3 [&_.detail-extra-tags]:mb-5 [&_.detail-extra-tags]:rounded-[14px] [&_.detail-extra-tags]:border [&_.detail-extra-tags]:border-[rgba(0,0,0,0.1)] [&_.detail-extra-tags]:bg-[rgba(184,174,174,0.329)] [&_.detail-extra-tags]:px-4 [&_.detail-extra-tags]:py-[18px] dark:[&_.detail-extra-tags]:border-[rgba(255,255,255,0.08)] dark:[&_.detail-extra-tags]:bg-[rgba(26,26,46,0.35)]
@@ -1191,7 +1191,7 @@ const detailPageClasses = `
   md:[&_.chapter-search]:mx-0 md:[&_.chapter-search]:mb-3
   md:[&_.detail-tab-comments]:col-start-2 md:[&_.detail-tab-comments]:my-0 md:[&_.detail-tab-comments]:w-full
   lg:[&_.container]:my-[30px] lg:[&_.container]:max-w-[var(--detail-max-width)] lg:[&_.container]:rounded-3xl lg:[&_.container]:ml-[var(--detail-content-left)] lg:[&_.container]:mr-0 lg:[&_.container]:w-[var(--detail-content-width)]
-  lg:[&_.main]:gap-10 lg:[&_.main]:px-10 lg:[&_.main]:pt-10 lg:[&_.main]:pb-[30px] lg:[&_.left-column]:w-[240px] lg:[&_.cover]:h-[340px] lg:[&_.cover]:w-[240px] lg:[&_.info_h1]:!text-[28px] lg:[&_.detail-item]:text-sm lg:[&_.detail-item_i]:w-[22px] lg:[&_.detail-item_i]:text-sm
+  lg:[&_.main]:gap-10 lg:[&_.main]:px-10 lg:[&_.main]:pt-10 lg:[&_.main]:pb-[30px] lg:[&_.left-column]:w-[240px] lg:[&_.cover]:h-[340px] lg:[&_.cover]:w-[240px] lg:[&_.info_h1]:!text-[28px] lg:[&_.detail-item]:text-[14px]
   lg:[&_.genres]:py-[15px] lg:[&_.synopsis]:mb-10 lg:[&_.detail-extra-tags]:mb-4
   lg:[&_.chapter-grid]:grid-cols-[repeat(8,minmax(0,1fr))] lg:[&_.chapter-grid]:gap-[10px] lg:[&_.chapter-grid]:px-0 lg:[&_.chapter-grid]:pb-[50px]
   [&_.detail-route-message]:mx-auto [&_.detail-route-message]:my-8 [&_.detail-route-message]:max-w-[1150px] [&_.detail-route-message]:p-5 [&_.detail-route-message]:text-center
@@ -1207,12 +1207,19 @@ const detailPageClasses = `
   lg:[&_.content]:grid-cols-[240px_minmax(0,1fr)] lg:[&_.content]:gap-x-10 lg:[&_.content]:px-10 lg:[&_.content]:pt-10 lg:[&_.left-column]:pt-0 lg:[&_.info]:pt-0
 `;
 
-function MetaTag({ label, value, icon }: { label: string; value?: string; icon: string }) {
+function MetaTag({ label, value, icon, valueClassName }: { label: string; value?: string; icon: string; valueClassName?: string }) {
   if (!value || value === "-" || value.toLowerCase() === "unknown") return null;
   return (
-    <div className="detail-item">
-      <i className={`fas ${icon}`} aria-hidden="true" />
-      <span><strong>{label}:</strong> {value}</span>
+    <div className="detail-item flex items-start gap-1.5 border-b border-black/[0.06] px-2 py-1 last:border-b-0 dark:border-white/[0.08] sm:items-center sm:gap-2.5 sm:px-3 sm:py-1.5">
+      <i className={`fas ${icon} mt-0.5 w-3 shrink-0 text-center text-[9px] text-[#777] dark:text-white/50 sm:mt-0 sm:w-4 sm:text-[12px]`} aria-hidden="true" />
+      <div className="flex min-w-0 flex-1 flex-col gap-px sm:flex-row sm:items-baseline sm:gap-3">
+        <span className="shrink-0 text-[8px] font-semibold uppercase tracking-[0.06em] leading-none text-[#777] dark:text-white/45 sm:w-[88px] sm:text-[10px] sm:leading-normal">
+          {label}
+        </span>
+        <span className={`min-w-0 break-words text-[11px] font-semibold leading-snug sm:text-[13px] ${valueClassName || "text-[#111] dark:text-white"}`}>
+          {value}
+        </span>
+      </div>
     </div>
   );
 }
@@ -2969,64 +2976,81 @@ export default function DetailPageContent({
                 </div>
               </div>
               <div className="info">
-                <div className={`status ${status.toLowerCase()}`}>
-                  <i className="fas fa-fire" aria-hidden="true" /> <span>{status}</span>
-                </div>
                 <h1 className="title">{manga.title}</h1>
                 <div className="title-divider" />
                 {manga.altTitle && <div className="alt-title">{manga.altTitle}</div>}
-                <div
-                  id="series-metadata"
-                  className="overflow-hidden transition-[max-height,mask-image] duration-500 ease-in-out motion-reduce:transition-none"
-                  style={{
-                    maxHeight: metadataExpanded ? "480px" : "0px",
-                    maskImage: metadataExpanded
-                      ? "none"
-                      : "none",
-                  }}
-                >
-                  <MetaTag label="Type" value={formatSeriesType(manga.type)} icon="fa-layer-group" />
-                  <MetaTag label="Series" value={manga.series} icon="fa-bookmark" />
-                  <MetaTag label="Characters" value={asStringList(manga.characters).join(", ")} icon="fa-user-group" />
-                  <div className="detail-item"><i className="fas fa-book" aria-hidden="true" /><span><strong>Chapter:</strong> {chapterCount}</span></div>
-                  <MetaTag label="Publication" value={manga.publication} icon="fa-calendar-alt" />
-                  <MetaTag label="Serialization" value={manga.serialization} icon="fa-newspaper" />
-                  <MetaTag label="Author" value={manga.author} icon="fa-user" />
-                  <MetaTag label="Artist" value={manga.artist} icon="fa-palette" />
-                  <MetaTag label="Group" value={manga.group} icon="fa-people-group" />
-                  <MetaTag label="Circle" value={manga.circle} icon="fa-users" />
-                  <div className="detail-item latest-update"><i className="fas fa-clock" aria-hidden="true" /><span><strong>Latest Update:</strong> {formatDate(latestUpdate)}</span></div>
-                  {demographics.length > 0 && (
-                    <div className="detail-item demographic-item">
-                      <i className="fas fa-tags" aria-hidden="true" />
-                      <strong>Demographic:</strong>
-                      <div className="demographic-tags">{demographics.map((item) => <span className="demographic-tag" key={item}>{item}</span>)}</div>
+                <div className="my-1 overflow-hidden rounded-lg border border-black/15 bg-black/5 dark:border-white/15 dark:bg-white/5">
+                  <div
+                    id="series-metadata"
+                    className="overflow-hidden transition-[max-height] duration-500 ease-in-out motion-reduce:transition-none"
+                    style={{
+                      maxHeight: metadataExpanded ? "760px" : "0px",
+                    }}
+                  >
+                    <div className="flex flex-col">
+                      <div className="detail-item flex items-start gap-1.5 border-b border-black/[0.06] px-2 py-1 last:border-b-0 dark:border-white/[0.08] sm:items-center sm:gap-2.5 sm:px-3 sm:py-1.5">
+                        <i className={`fas fa-fire status ${status.toLowerCase()} mt-0.5 w-3 shrink-0 text-center text-[9px] sm:mt-0 sm:w-4 sm:text-[12px]`} aria-hidden="true" />
+                        <div className="flex min-w-0 flex-1 flex-col gap-px sm:flex-row sm:items-baseline sm:gap-3">
+                          <span className="shrink-0 text-[8px] font-semibold uppercase tracking-[0.06em] leading-none text-[#777] dark:text-white/45 sm:w-[88px] sm:text-[10px] sm:leading-normal">
+                            Status
+                          </span>
+                          <span className={`status ${status.toLowerCase()} !mb-0 min-w-0 break-words text-[11px] font-bold leading-snug sm:text-[13px]`}>
+                            {status}
+                          </span>
+                        </div>
+                      </div>
+                      <MetaTag label="Type" value={formatSeriesType(manga.type)} icon="fa-layer-group" />
+                      <MetaTag label="Series" value={manga.series} icon="fa-bookmark" />
+                      <MetaTag label="Characters" value={asStringList(manga.characters).join(", ")} icon="fa-user-group" />
+                      <MetaTag label="Chapter" value={String(chapterCount)} icon="fa-book" />
+                      <MetaTag label="Publication" value={manga.publication} icon="fa-calendar-alt" />
+                      <MetaTag label="Serialization" value={manga.serialization} icon="fa-newspaper" />
+                      <MetaTag label="Author" value={manga.author} icon="fa-user" />
+                      <MetaTag label="Artist" value={manga.artist} icon="fa-palette" />
+                      <MetaTag label="Group" value={manga.group} icon="fa-people-group" />
+                      <MetaTag label="Circle" value={manga.circle} icon="fa-users" />
+                      <MetaTag label="Latest Update" value={formatDate(latestUpdate)} icon="fa-clock" valueClassName="text-[#019219] dark:text-[#30c430]" />
+                      {demographics.length > 0 && (
+                        <div className="detail-item flex items-start gap-1.5 border-b border-black/[0.06] px-2 py-1 last:border-b-0 dark:border-white/[0.08] sm:items-center sm:gap-2.5 sm:px-3 sm:py-1.5">
+                          <i className="fas fa-tags mt-0.5 w-3 shrink-0 text-center text-[9px] text-[#777] dark:text-white/50 sm:mt-0 sm:w-4 sm:text-[12px]" aria-hidden="true" />
+                          <div className="flex min-w-0 flex-1 flex-col gap-px sm:flex-row sm:items-baseline sm:gap-3">
+                            <span className="shrink-0 text-[8px] font-semibold uppercase tracking-[0.06em] leading-none text-[#777] dark:text-white/45 sm:w-[88px] sm:text-[10px] sm:leading-normal">
+                              Demographic
+                            </span>
+                            <div className="demographic-tags flex min-w-0 flex-wrap gap-1">
+                              {demographics.map((item) => (
+                                <span className="demographic-tag rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-semibold text-[#111] dark:bg-white/10 dark:text-white" key={item}>
+                                  {item}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  )}
+                  </div>
+                  <button
+                    type="button"
+                    className={`flex w-full items-center justify-center gap-1.5 px-2 py-1 text-[10px] font-semibold text-[#666] transition-colors hover:bg-black/[0.03] hover:text-[#111] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--mikoroku-accent)] dark:text-white/55 dark:hover:bg-white/[0.04] dark:hover:text-white sm:gap-2 sm:py-1.5 sm:text-[12px] ${metadataExpanded ? "border-t border-black/10 dark:border-white/10" : ""}`}
+                    aria-expanded={metadataExpanded}
+                    aria-controls="series-metadata"
+                    onClick={() => {
+                      const expanded = !metadataExpanded;
+                      setMetadataExpanded(expanded);
+                      try {
+                        window.localStorage.setItem("seriesMetadataExpanded", String(expanded));
+                      } catch (error) {
+                        console.warn("Could not save the series metadata display preference.", error);
+                      }
+                    }}
+                  >
+                    <span>{metadataExpanded ? "Show less" : "Show more"}</span>
+                    <i
+                      className={`fas fa-chevron-down text-[9px] transition-transform duration-300 motion-reduce:transition-none sm:text-[10px] ${metadataExpanded ? "rotate-180" : ""}`}
+                      aria-hidden="true"
+                    />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="my-1 flex w-full items-center gap-2 rounded px-1 py-1 text-sm font-semibold text-[#555] transition-colors hover:text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mikoroku-accent)] dark:text-white/70 dark:hover:text-white sm:text-base"
-                  aria-expanded={metadataExpanded}
-                  aria-controls="series-metadata"
-                  onClick={() => {
-                    const expanded = !metadataExpanded;
-                    setMetadataExpanded(expanded);
-                    try {
-                      window.localStorage.setItem("seriesMetadataExpanded", String(expanded));
-                    } catch (error) {
-                      console.warn("Could not save the series metadata display preference.", error);
-                    }
-                  }}
-                >
-                  <span className="h-px flex-1 bg-current opacity-35" aria-hidden="true" />
-                  <span>{metadataExpanded ? "Show less" : "Show more"}</span>
-                  <i
-                    className={`fas fa-chevron-down text-[11px] transition-transform duration-300 motion-reduce:transition-none ${metadataExpanded ? "rotate-180" : ""}`}
-                    aria-hidden="true"
-                  />
-                  <span className="h-px flex-1 bg-current opacity-35" aria-hidden="true" />
-                </button>
               </div>
             </div>
 

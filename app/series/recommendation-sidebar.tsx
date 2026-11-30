@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import Link from "next/link";
 import { imageProxyUrl } from "../../lib/image-proxy";
 import { CoverImage } from "../lib/cover-image";
@@ -48,7 +48,10 @@ type Recommendation = {
 
 const CACHE_KEY = "mk_rec_sidebar_metadata_fs_v4";
 const VISIBILITY_KEY = "mk_rec_sidebar_hidden";
+const SHOW_BUTTON_TOP_KEY = "mk_rec_sidebar_show_button_top";
 const CACHE_TTL = 25 * 60 * 1000;
+const HEADER_SAFE_TOP = 72;
+const BUTTON_HEIGHT = 44;
 const NO_COVER =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='170'%3E%3Crect width='120' height='170' fill='%231a1a1a'/%3E%3C/svg%3E";
 
@@ -58,6 +61,24 @@ function readVisibility(): boolean {
   } catch (error) {
     console.warn("Preferensi tampilan rekomendasi tidak dapat dibaca.", error);
     return true;
+  }
+}
+
+function clampShowButtonTop(top: number): number {
+  if (typeof window === "undefined") return top;
+  const minTop = HEADER_SAFE_TOP;
+  const maxTop = Math.max(minTop, window.innerHeight - BUTTON_HEIGHT - 16);
+  return Math.min(maxTop, Math.max(minTop, top));
+}
+
+function readShowButtonTop(): number | null {
+  try {
+    const raw = localStorage.getItem(SHOW_BUTTON_TOP_KEY);
+    if (raw == null) return null;
+    const value = Number(raw);
+    return Number.isFinite(value) ? clampShowButtonTop(value) : null;
+  } catch {
+    return null;
   }
 }
 
@@ -261,10 +282,74 @@ export default function RecommendationSidebar({
   const [catalogue, setCatalogue] = useState<Recommendation[]>([]);
   const [loading, setLoading] = useState(true);
   const [visible, setVisible] = useState(readVisibility);
+  const [showButtonTop, setShowButtonTop] = useState<number | null>(() => readShowButtonTop());
+  const dragRef = useRef<{
+    pointerId: number;
+    startY: number;
+    startTop: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
 
   useEffect(() => {
     document.documentElement.dataset.recommendationsHidden = String(!visible);
   }, [visible]);
+
+  useEffect(() => {
+    const onResize = () => {
+      setShowButtonTop((current) => (current == null ? current : clampShowButtonTop(current)));
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const onShowButtonPointerDown = useCallback((event: PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    const button = event.currentTarget;
+    const rect = button.getBoundingClientRect();
+    const startTop = showButtonTop ?? rect.top;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      startTop,
+      moved: false,
+    };
+    button.setPointerCapture(event.pointerId);
+  }, [showButtonTop]);
+
+  const onShowButtonPointerMove = useCallback((event: PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const delta = event.clientY - drag.startY;
+    if (!drag.moved && Math.abs(delta) < 4) return;
+    drag.moved = true;
+    setShowButtonTop(clampShowButtonTop(drag.startTop + delta));
+  }, []);
+
+  const finishShowButtonDrag = useCallback((event: PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (drag.moved) suppressClickRef.current = true;
+    dragRef.current = null;
+    try {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      // ignore
+    }
+    if (drag.moved) {
+      setShowButtonTop((current) => {
+        const next = current == null ? null : clampShowButtonTop(current);
+        if (next != null) {
+          try {
+            localStorage.setItem(SHOW_BUTTON_TOP_KEY, String(next));
+          } catch {
+            // ignore
+          }
+        }
+        return next;
+      });
+    }
+  }, []);
 
   useEffect(() => {
     if (!visible) return;
@@ -561,13 +646,30 @@ export default function RecommendationSidebar({
           id="rec-sidebar-show-button"
           type="button"
           aria-label="Show recommendations"
-          title="Show recommendations"
+          title="Show recommendations (drag to move)"
           aria-expanded="false"
           aria-controls="rec-sidebar-root"
-          onClick={toggleVisibility}
-          className="fixed right-0 top-1/2 z-[10000] flex h-11 w-9 -translate-y-1/2 items-center justify-center rounded-l-lg border border-r-0 border-black/10 bg-white text-zinc-900 shadow-[0_2px_10px_rgba(0,0,0,0.16)] hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 dark:border-white/15 dark:bg-[#1a1a2e] dark:text-white dark:hover:bg-white/10"
+          onClick={(event) => {
+            if (suppressClickRef.current) {
+              event.preventDefault();
+              event.stopPropagation();
+              suppressClickRef.current = false;
+              return;
+            }
+            toggleVisibility();
+          }}
+          onPointerDown={onShowButtonPointerDown}
+          onPointerMove={onShowButtonPointerMove}
+          onPointerUp={finishShowButtonDrag}
+          onPointerCancel={finishShowButtonDrag}
+          style={
+            showButtonTop == null
+              ? undefined
+              : { top: showButtonTop, transform: "none" }
+          }
+          className={`fixed right-0 z-[10000] flex h-11 w-9 cursor-grab items-center justify-center rounded-l-lg border border-r-0 border-black/10 bg-white text-zinc-900 shadow-[0_2px_10px_rgba(0,0,0,0.16)] hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 active:cursor-grabbing dark:border-white/15 dark:bg-[#1a1a2e] dark:text-white dark:hover:bg-white/10 ${showButtonTop == null ? "top-1/2 -translate-y-1/2" : ""}`}
         >
-          <svg className="text-violet-600 dark:text-violet-400" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg className="pointer-events-none text-violet-600 dark:text-violet-400" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
           </svg>
         </button>

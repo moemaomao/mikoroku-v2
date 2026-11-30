@@ -1422,6 +1422,7 @@ export default function ReaderPage({
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [readerNotice, setReaderNotice] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsIconIsArrow, setSettingsIconIsArrow] = useState(true);
   const readerSettingsPanelRef = useRef<HTMLElement | null>(null);
   const readerSettingsButtonRef = useRef<HTMLButtonElement | null>(null);
   const [readerSettingsButtonTop, setReaderSettingsButtonTop] = useState<number | null>(null);
@@ -2066,6 +2067,24 @@ export default function ReaderPage({
     window.addEventListener("resize", keepButtonInViewport);
     return () => window.removeEventListener("resize", keepButtonInViewport);
   }, [clampReaderSettingsButtonTop]);
+
+  useEffect(() => {
+    if (!data) return;
+    let alreadyShown = false;
+    try {
+      alreadyShown = sessionStorage.getItem("readerSettingsIconHintShown") === "1";
+      if (!alreadyShown) sessionStorage.setItem("readerSettingsIconHintShown", "1");
+    } catch {
+      // ignore
+    }
+    if (alreadyShown) {
+      setSettingsIconIsArrow(false);
+      return;
+    }
+    setSettingsIconIsArrow(true);
+    const timer = window.setTimeout(() => setSettingsIconIsArrow(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [data]);
 
   useEffect(() => {
     if (!data) return;
@@ -3003,7 +3022,10 @@ export default function ReaderPage({
         aria-controls="reader-settings-sidebar"
         title="Drag to reposition; click to open reader settings"
       >
-        <i className="fas fa-sliders" aria-hidden="true" />
+        <i
+          className={`fas ${settingsIconIsArrow ? "fa-chevron-right" : "fa-sliders"} transition-transform duration-300 ${settingsIconIsArrow ? "animate-pulse" : ""}`}
+          aria-hidden="true"
+        />
       </button>
       {settingsOpen && <aside ref={readerSettingsPanelRef} id="reader-settings-sidebar" className="reader-settings-panel fixed inset-y-0 right-0 z-[10000] h-dvh max-h-dvh w-[var(--sidebar-width)] max-w-[85vw] overflow-x-hidden overflow-y-auto rounded-none border-y-0 border-r-0 border-l border-black/10 bg-white p-[18px] pt-[calc(14px+env(safe-area-inset-top))] pb-[calc(18px+env(safe-area-inset-bottom))] text-inherit shadow-2xl dark:border-white/10 dark:bg-[#191a20]" role="dialog" aria-label="Reader settings" aria-modal="true">
         <div className="reader-settings-heading relative mb-0 flex min-h-10 items-center pl-[52px]">
