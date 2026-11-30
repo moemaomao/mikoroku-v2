@@ -4,7 +4,6 @@ const STATS_BASE =
 export type SeriesStats = {
   views: number;
   bookmarks: number;
-  /** Public notify / berlangganan count (Redis). */
   notifies: number;
 };
 

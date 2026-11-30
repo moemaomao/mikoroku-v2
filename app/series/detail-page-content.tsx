@@ -2678,14 +2678,6 @@ export default function DetailPageContent({
 
   const toggleBookmark = useCallback(async (): Promise<number | null> => {
     if (!manga) return null;
-    const refreshPublicBookmarkCount = async () => {
-      try {
-        return (await getSeriesStats(slug)).bookmarks;
-      } catch (error) {
-        console.warn("Public bookmark count could not be refreshed.", error);
-        return null;
-      }
-    };
     const key = normalizedKey(manga.title);
     let current: Array<string | { title?: string; img?: string; slug?: string; addedAt?: number }> = [];
     try {
@@ -2704,12 +2696,22 @@ export default function DetailPageContent({
     markLocalBookmarksUpdated();
     setBookmarked(isSaved);
     window.dispatchEvent(new Event("bookmarkUpdated"));
+    const updatePublicBookmarkCount = async (): Promise<number | null> => {
+      try {
+        return isSaved
+          ? await incrementBookmark(slug)
+          : await decrementBookmark(slug);
+      } catch (statsError) {
+        console.warn("Public bookmark count could not be updated.", statsError);
+        return null;
+      }
+    };
     const firebaseWindow = window as Window & {
       currentUser?: { uid?: string } | null;
       firebase?: SeriesBookmarkFirebase;
     };
     const uid = firebaseWindow.firebase?.auth?.().currentUser?.uid || firebaseWindow.currentUser?.uid;
-    if (!uid) return refreshPublicBookmarkCount();
+    if (!uid) return updatePublicBookmarkCount();
     return (async () => {
       try {
         await setCachedBookmarkCount(uid, next.length);
@@ -2721,56 +2723,27 @@ export default function DetailPageContent({
         if (!firestore) throw new Error("Bookmark synchronization is unavailable.");
         const bookmarkReference = firestore.collection("users").doc(uid)
           .collection("bookmarks").doc(key);
-        let firestoreDelta: number;
-        try {
-          firestoreDelta = await firestore.runTransaction(async (transaction) => {
-            const bookmarkSnapshot = await transaction.get(bookmarkReference);
-            const previousBookmark = bookmarkSnapshot.exists ? bookmarkSnapshot.data() ?? {} : {};
-            const wasCounted = bookmarkSnapshot.exists &&
-              previousBookmark.slug === slug &&
-              previousBookmark.seriesNotification !== true;
-            const willBeCounted = isSaved && previousBookmark.seriesNotification !== true;
-            const delta = Number(willBeCounted) - Number(wasCounted);
+        await firestore.runTransaction(async (transaction) => {
+          const bookmarkSnapshot = await transaction.get(bookmarkReference);
 
-            if (isSaved) {
-              transaction.set(bookmarkReference, {
-                title: manga.title,
-                img: manga.cover || manga.img || "",
-                slug,
-                addedAt: Date.now(),
-                updatedAt: Date.now(),
-              }, { merge: true });
-            } else if (bookmarkSnapshot.exists) {
-              transaction.delete(bookmarkReference);
-            }
-            return delta;
-          });
-          markBookmarkSyncFresh(uid);
-        } catch (error) {
-          invalidateBookmarkSync(uid);
-          throw error;
-        }
-        if (firestoreDelta > 0) {
-          try {
-            return await incrementBookmark(slug);
-          } catch (statsError) {
-            console.warn("Bookmark was saved, but its public count could not be updated.", statsError);
-            return null;
+          if (isSaved) {
+            transaction.set(bookmarkReference, {
+              title: manga.title,
+              img: manga.cover || manga.img || "",
+              slug,
+              addedAt: Date.now(),
+              updatedAt: Date.now(),
+            }, { merge: true });
+          } else if (bookmarkSnapshot.exists) {
+            transaction.delete(bookmarkReference);
           }
-        }
-        if (firestoreDelta < 0) {
-          try {
-            return await decrementBookmark(slug);
-          } catch (statsError) {
-            console.warn("Bookmark was removed, but its public count could not be updated.", statsError);
-            return null;
-          }
-        }
-        return refreshPublicBookmarkCount();
+        });
+        markBookmarkSyncFresh(uid);
       } catch (syncError) {
+        invalidateBookmarkSync(uid);
         console.warn("Bookmark is saved locally and will need cloud synchronization.", syncError);
-        return refreshPublicBookmarkCount();
       }
+      return updatePublicBookmarkCount();
     })();
   }, [manga, slug]);
 
