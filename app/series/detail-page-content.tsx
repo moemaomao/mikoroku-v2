@@ -51,8 +51,10 @@ import {
 } from "../lib/series-statistics";
 import {
   decrementBookmark,
+  decrementNotify,
   getSeriesStats,
   incrementBookmark,
+  incrementNotify,
 } from "../../lib/stats-api";
 import { setCachedBookmarkCount } from "../lib/reading-stats-cache";
 import {
@@ -226,6 +228,7 @@ function formatSeriesType(value?: string): string {
     .replace(/[_-]+/g, " ")
     .replace(/\s+/g, " ")
     .toLowerCase();
+  if (normalized === "cg collection") return "CG Artist";
   return normalized
     .replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
     .replace(/\bCg\b/g, "CG");
@@ -1212,11 +1215,11 @@ function MetaTag({ label, value, icon, valueClassName }: { label: string; value?
   return (
     <div className="detail-item flex items-start gap-1.5 border-b border-black/[0.06] px-2 py-1 last:border-b-0 dark:border-white/[0.08] sm:items-center sm:gap-2.5 sm:px-3 sm:py-1.5">
       <i className={`fas ${icon} mt-0.5 w-3 shrink-0 text-center text-[9px] text-[#777] dark:text-white/50 sm:mt-0 sm:w-4 sm:text-[12px]`} aria-hidden="true" />
-      <div className="flex min-w-0 flex-1 flex-col gap-px sm:flex-row sm:items-baseline sm:gap-3">
-        <span className="shrink-0 text-[8px] font-semibold uppercase tracking-[0.06em] leading-none text-[#777] dark:text-white/45 sm:w-[88px] sm:text-[10px] sm:leading-normal">
+      <div className="flex min-w-0 flex-1 flex-row items-baseline gap-2 sm:gap-3">
+        <span className="w-[72px] shrink-0 text-[8px] font-semibold uppercase tracking-[0.06em] leading-none text-[#777] dark:text-white/45 sm:w-[88px] sm:text-[10px] sm:leading-normal">
           {label}
         </span>
-        <span className={`min-w-0 break-words text-[11px] font-semibold leading-snug sm:text-[13px] ${valueClassName || "text-[#111] dark:text-white"}`}>
+        <span className={`min-w-0 flex-1 break-words text-[11px] font-semibold leading-snug sm:text-[13px] ${valueClassName || "text-[#111] dark:text-white"}`}>
           {value}
         </span>
       </div>
@@ -1370,7 +1373,7 @@ function SeriesStatisticsBar({
   bookmarked: boolean;
   notificationsEnabled: boolean;
   onToggleBookmark: () => Promise<number | null>;
-  onToggleNotifications: () => void;
+  onToggleNotifications: (onPublicCount: (count: number) => void) => void;
   notificationError: string;
 }) {
   const [statistics, setStatistics] = useState<SeriesStatistics>(() => ({
@@ -1437,7 +1440,15 @@ function SeriesStatisticsBar({
 
         const publicStats = await getSeriesStats(slug);
         if (requestId !== requestIdRef.current) return;
-        applyLoadedStatistics({ ...updated, ...publicStats }, versionsAtLoadStart);
+        applyLoadedStatistics(
+          {
+            ...updated,
+            views: publicStats.views,
+            bookmarks: publicStats.bookmarks,
+            notifications: publicStats.notifies,
+          },
+          versionsAtLoadStart,
+        );
       } catch (error) {
         console.error(`Series statistics could not be synchronized for "${slug}".`, error);
         if (requestId === requestIdRef.current) {
@@ -1483,7 +1494,16 @@ function SeriesStatisticsBar({
         console.error("Bookmark statistics could not be refreshed.", error);
       });
     } else {
-      void onToggleNotifications();
+      const version = localInteractionVersionsRef.current.notifications;
+      onToggleNotifications((count) => {
+        if (localInteractionVersionsRef.current.notifications !== version) return;
+        const current = {
+          ...statisticsRef.current,
+          notifications: count,
+        };
+        statisticsRef.current = current;
+        setStatistics(current);
+      });
     }
   }
 
@@ -2561,13 +2581,26 @@ export default function DetailPageContent({
     };
   }, [slug]);
 
-  const toggleSeriesNotifications = useCallback(() => {
+  const toggleSeriesNotifications = useCallback((onPublicCount: (count: number) => void) => {
     if (!manga) return;
     setNotificationSyncError("");
     const uid = getSeriesNotificationUserId();
+
+    // --- MATIKAN notify ---
     if (notificationsEnabled) {
       setNotificationsEnabled(false);
       void (async () => {
+        try {
+          await adjustCachedSeriesStatistic(slug, "notifications", -1);
+        } catch (error) {
+          console.warn("Cached series notification count could not be updated.", error);
+        }
+        try {
+          const count = await decrementNotify(slug);
+          onPublicCount(count);
+        } catch (error) {
+          console.warn("Public notify count could not be decremented.", error);
+        }
         await removeSeriesNotificationSubscription(slug, uid);
       })().catch((error: unknown) => {
         console.error("Series notification preference could not be removed from Firestore.", error);
@@ -2578,6 +2611,7 @@ export default function DetailPageContent({
       return;
     }
 
+    // --- NYALAKAN notify ---
     setNotificationsEnabled(true);
     const subscribedAt = Date.now();
     const currentCatalogRecord = getCachedFirestoreMangaCatalog()
@@ -2608,6 +2642,15 @@ export default function DetailPageContent({
       } catch (error) {
         console.warn("Cached series notification count could not be updated.", error);
       }
+
+      // Public Redis counter (sama seperti bookmark)
+      try {
+        const count = await incrementNotify(slug);
+        onPublicCount(count);
+      } catch (error) {
+        console.warn("Public notify count could not be incremented.", error);
+      }
+
       let version = fallbackVersion;
       try {
         const catalog = await loadFirestoreMangaCatalog();
@@ -2990,11 +3033,11 @@ export default function DetailPageContent({
                     <div className="flex flex-col">
                       <div className="detail-item flex items-start gap-1.5 border-b border-black/[0.06] px-2 py-1 last:border-b-0 dark:border-white/[0.08] sm:items-center sm:gap-2.5 sm:px-3 sm:py-1.5">
                         <i className={`fas fa-fire status ${status.toLowerCase()} mt-0.5 w-3 shrink-0 text-center text-[9px] sm:mt-0 sm:w-4 sm:text-[12px]`} aria-hidden="true" />
-                        <div className="flex min-w-0 flex-1 flex-col gap-px sm:flex-row sm:items-baseline sm:gap-3">
-                          <span className="shrink-0 text-[8px] font-semibold uppercase tracking-[0.06em] leading-none text-[#777] dark:text-white/45 sm:w-[88px] sm:text-[10px] sm:leading-normal">
+                        <div className="flex min-w-0 flex-1 flex-row items-baseline gap-2 sm:gap-3">
+                          <span className="w-[72px] shrink-0 text-[8px] font-semibold uppercase tracking-[0.06em] leading-none text-[#777] dark:text-white/45 sm:w-[88px] sm:text-[10px] sm:leading-normal">
                             Status
                           </span>
-                          <span className={`status ${status.toLowerCase()} !mb-0 min-w-0 break-words text-[11px] font-bold leading-snug sm:text-[13px]`}>
+                          <span className={`status ${status.toLowerCase()} !mb-0 min-w-0 flex-1 break-words text-[11px] font-bold leading-snug sm:text-[13px]`}>
                             {status}
                           </span>
                         </div>
@@ -3013,11 +3056,11 @@ export default function DetailPageContent({
                       {demographics.length > 0 && (
                         <div className="detail-item flex items-start gap-1.5 border-b border-black/[0.06] px-2 py-1 last:border-b-0 dark:border-white/[0.08] sm:items-center sm:gap-2.5 sm:px-3 sm:py-1.5">
                           <i className="fas fa-tags mt-0.5 w-3 shrink-0 text-center text-[9px] text-[#777] dark:text-white/50 sm:mt-0 sm:w-4 sm:text-[12px]" aria-hidden="true" />
-                          <div className="flex min-w-0 flex-1 flex-col gap-px sm:flex-row sm:items-baseline sm:gap-3">
-                            <span className="shrink-0 text-[8px] font-semibold uppercase tracking-[0.06em] leading-none text-[#777] dark:text-white/45 sm:w-[88px] sm:text-[10px] sm:leading-normal">
+                          <div className="flex min-w-0 flex-1 flex-row items-baseline gap-2 sm:gap-3">
+                            <span className="w-[72px] shrink-0 text-[8px] font-semibold uppercase tracking-[0.06em] leading-none text-[#777] dark:text-white/45 sm:w-[88px] sm:text-[10px] sm:leading-normal">
                               Demographic
                             </span>
-                            <div className="demographic-tags flex min-w-0 flex-wrap gap-1">
+                            <div className="demographic-tags flex min-w-0 flex-1 flex-wrap gap-1">
                               {demographics.map((item) => (
                                 <span className="demographic-tag rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-semibold text-[#111] dark:bg-white/10 dark:text-white" key={item}>
                                   {item}

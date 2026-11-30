@@ -74,7 +74,7 @@ export default function MangaMetadataEditor({
           <span>Type</span>
           <select value={draft.type} onChange={(event) => onChange("type", event.target.value)}>
             {["manga", "manhua", "manhwa", "doujinshi", "oneshot", "cg_collection", "light_novel", "web_novel", "novel"].map((type) => (
-              <option value={type} key={type}>{type}</option>
+              <option value={type} key={type}>{type === "cg_collection" ? "CG Artist" : type}</option>
             ))}
           </select>
         </label>

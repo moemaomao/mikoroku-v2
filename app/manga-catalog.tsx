@@ -771,7 +771,7 @@ function MangaCard({
                     typeBadgeColors.default
                   }`}
                 >
-                  {type.toUpperCase()}
+                  {formatTypeBadgeLabel(type)}
                 </div>
               ) : (
                 <div className={`${typeBadgeClass} text-[#bdbdbd]`} />
@@ -1163,6 +1163,11 @@ function seriesType(record: MangaRecord): string {
   return getHomepageMangaType(record);
 }
 
+function formatTypeBadgeLabel(type: string): string {
+  const normalized = type.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+  return normalized === "cg collection" ? "CG ARTIST" : type.toUpperCase();
+}
+
 function isNovel(record: MangaRecord): boolean {
   return getHomepageMangaSection(record) === "novel";
 }
@@ -1299,7 +1304,7 @@ function CatalogCard({
                   typeBadgeColors.default
                 }`}
               >
-                {type.toUpperCase()}
+                {formatTypeBadgeLabel(type)}
               </div>
             ) : (
               <div className={`${typeBadgeClass} text-[#bdbdbd]`} />
