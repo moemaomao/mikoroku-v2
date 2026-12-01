@@ -565,6 +565,25 @@ html.light .reader-page .reader-accent-toolbar .reader-accent-header-button:hove
   }
 }
 
+@media (max-width: 479px) {
+  .leaderboard-animated-card::before {
+    inset-inline: -30%;
+    animation-name: leaderboard-shimmer-sweep-mobile;
+  }
+
+  @keyframes leaderboard-shimmer-sweep-mobile {
+    0%,
+    15% {
+      transform: translate3d(-70%, 0, 0);
+    }
+
+    85%,
+    100% {
+      transform: translate3d(70%, 0, 0);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .leaderboard-animated-card::before {
     animation: none;
