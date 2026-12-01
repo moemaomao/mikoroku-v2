@@ -12,9 +12,17 @@ export function Icon({ name, className = "h-6 w-6" }: { name: string; className?
     strokeLinejoin: "round" as const,
     "aria-hidden": true as const,
   };
+  const mangaPanel = (
+    <>
+      <rect x="4" y="2.5" width="16" height="19" rx="1.5" />
+      <path d="M4 9h6l2-6.5M10 9h10m-10 0-1 12.5M9.3 15.5H4" />
+    </>
+  );
   switch (name) {
     case "close": return <svg {...common}><path d="m18 6-12 12M6 6l12 12" /></svg>;
     case "book": return <svg {...common}><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 0 0-5H20" /></svg>;
+    case "manga-panel": return <svg {...common}>{mangaPanel}</svg>;
+    case "r18": return <svg {...common}><circle cx="12" cy="12" r="9" /><text x="12" y="14.5" textAnchor="middle" fill="currentColor" stroke="none" fontSize="7.2" fontWeight="800">R18</text></svg>;
     case "grid": return <svg {...common}><path d="M7 7h10v10H7zM7 3v4m10-4v4M7 17v4m10-4v4" /></svg>;
     case "bookmark": return <svg {...common}><path d="M6 4h12v18l-6-4-6 4V4z" /></svg>;
     case "library": return <svg {...common} strokeWidth={1.5}><path d="M4 5h4v15H4zM10 3h4v17h-4zM16 6h4v14h-4z" /><path d="M4 9h4m2-2h4m2 3h4M4 17h4m2-1h4m2 1h4" /></svg>;
@@ -135,9 +143,9 @@ export function SiteSidebar({
               />
             </span>
           </button>
-          <SidebarLink href="/manga-list" icon="book" onClick={closeOnMobile}>Manga List</SidebarLink>
+          <SidebarLink href="/manga-list" icon="manga-panel" onClick={closeOnMobile}>Manga List</SidebarLink>
           <SidebarLink href="/novel-list" icon="book" onClick={closeOnMobile}>Novel List</SidebarLink>
-          <SidebarLink href="/hentai-list" icon="book" onClick={closeOnMobile}>Hentai List</SidebarLink>
+          <SidebarLink href="/hentai-list" icon="r18" onClick={closeOnMobile}>Hentai List</SidebarLink>
           <SidebarLink href="/genre-list" icon="grid" onClick={closeOnMobile}>Genre List</SidebarLink>
           <SidebarLink href="/library" icon="library" onClick={closeOnMobile}>Library</SidebarLink>
           <SidebarLink href="/history" icon="history" onClick={closeOnMobile}>History</SidebarLink>
