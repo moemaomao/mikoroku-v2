@@ -116,28 +116,29 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--series-action-color) 38%, transparent) 0%,
-    color-mix(in srgb, var(--series-action-color) 16%, transparent) 42%,
+  background: radial-gradient(
+    ellipse 75% 105% at 50% 100%,
+    color-mix(in srgb, var(--series-action-color) 30%, transparent) 0%,
+    color-mix(in srgb, var(--series-action-color) 18%, transparent) 32%,
+    color-mix(in srgb, var(--series-action-color) 7%, transparent) 62%,
     transparent 100%
   );
   content: "";
-  filter: blur(9px);
+  filter: blur(7px);
   pointer-events: none;
 }
 
 .detail-route .series-action-btn::after {
   position: absolute;
   right: 0;
-  bottom: -3px;
+  bottom: -1px;
   left: 0;
-  height: 8px;
+  height: 4px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    var(--series-action-color) 14%,
-    var(--series-action-color) 86%,
+    var(--series-action-color) 25%,
+    var(--series-action-color) 75%,
     transparent 100%
   );
   clip-path: polygon(0 50%, 16% 37.5%, 84% 37.5%, 100% 50%, 84% 62.5%, 16% 62.5%);
