@@ -17,7 +17,7 @@
 
   export let pageId = "home";
 
-  const legacyRuntimeSrc = "/widgets/comment-runtime.js?v=comment-login-route-1";
+  const legacyRuntimeSrc = "/widgets/comment-runtime.js?v=top-comment-rain-1";
   const featureStyleHrefs = {
     dm: "/widgets/comment-dm.css",
     report: "/widgets/comment-report.css",
@@ -159,7 +159,7 @@
   }
 
   onMount(() => {
-    loadCommentStyles("/widgets/comment-widget.css?v=reply-buttons-6");
+    loadCommentStyles("/widgets/comment-widget.css?v=comment-author-handle-1");
     window.loadCommentFeatureStyles = loadFeatureStyles;
     const commentForm = document.getElementById("comment-form");
     const preventNativeCommentSubmit = (event: Event) => event.preventDefault();

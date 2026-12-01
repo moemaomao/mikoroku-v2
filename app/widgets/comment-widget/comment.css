@@ -1998,6 +1998,7 @@ html.no-animations .comment.transcendent,
 }
 
 .author-username {
+  display: none;
   font-size: 12px;
   opacity: .7;
   margin-top: -2px;
@@ -2080,6 +2081,8 @@ html.no-animations .comment.transcendent,
 .comment-fireflies,
 .comment-fireworks,
 .comment-snow,
+.comment-bubbles,
+.comment-rain,
 .comment-magic-circle {
   position: absolute;
   z-index: 2;
@@ -2092,6 +2095,8 @@ html.no-animations .comment.transcendent,
 .comment.top-commenter > .comment-fireflies,
 .comment.top-commenter > .comment-fireworks,
 .comment.top-commenter > .comment-snow,
+.comment.top-commenter > .comment-bubbles,
+.comment.top-commenter > .comment-rain,
 .comment.top-commenter > .comment-magic-circle {
   position: absolute;
   z-index: 2;
@@ -2100,14 +2105,20 @@ html.no-animations .comment.transcendent,
 html.disable-top-comment-fireflies .comment-fireflies,
 html.disable-top-comment-fireflies .comment-fireworks,
 html.disable-top-comment-fireflies .comment-snow,
+html.disable-top-comment-fireflies .comment-bubbles,
+html.disable-top-comment-fireflies .comment-rain,
 html.disable-top-comment-fireflies .comment-magic-circle,
 html.no-animations .comment-fireflies,
 html.no-animations .comment-fireworks,
 html.no-animations .comment-snow,
+html.no-animations .comment-bubbles,
+html.no-animations .comment-rain,
 html.no-animations .comment-magic-circle,
 #comment-widget.no-animations .comment-fireflies,
 #comment-widget.no-animations .comment-fireworks,
 #comment-widget.no-animations .comment-snow,
+#comment-widget.no-animations .comment-bubbles,
+#comment-widget.no-animations .comment-rain,
 #comment-widget.no-animations .comment-magic-circle {
   display: none !important;
 }
@@ -2340,6 +2351,90 @@ html.no-animations .comment-magic-circle,
   filter: blur(var(--snow-depth-blur, 3px));
 }
 
+.comment-bubbles {
+  mix-blend-mode: screen;
+}
+
+.comment-bubble {
+  position: absolute;
+  bottom: -24px;
+  display: block;
+  border: 1px solid rgb(196 230 255 / 68%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 25%, rgb(255 255 255 / 82%) 0 1px, rgb(145 210 255 / 22%) 28%, rgb(145 210 255 / 7%) 72%, transparent 100%);
+  box-shadow: inset 1px 1px 2px rgb(255 255 255 / 48%), 0 0 8px rgb(145 210 255 / 26%);
+  opacity: 0;
+  animation: comment-bubble-rise linear infinite;
+  will-change: transform, opacity;
+}
+
+.comment-bubbles.is-paused .comment-bubble {
+  animation-play-state: paused;
+}
+
+.comment-rain {
+  mix-blend-mode: screen;
+}
+
+.comment-rain-drop {
+  position: absolute;
+  top: -22px;
+  display: block;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 72%), rgb(207 234 255 / 62%) 55%, rgb(130 190 255 / 28%));
+  clip-path: polygon(50% 0, 100% 14%, 100% 86%, 50% 100%, 0 86%, 0 14%);
+  filter: drop-shadow(0 0 2px rgb(130 190 255 / 24%));
+  opacity: 0;
+  animation: comment-rain-fall linear infinite;
+  will-change: transform, opacity;
+}
+
+.comment-rain.is-paused .comment-rain-drop {
+  animation-play-state: paused;
+}
+
+@keyframes comment-rain-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) skewX(-22deg) scale(.7);
+  }
+
+  10%,
+  86% {
+    opacity: var(--rain-opacity, .45);
+  }
+
+  50% {
+    transform: translate3d(var(--rain-drift-mid-x, -15px), var(--rain-fall-mid-y, 100px), 0) skewX(-22deg) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--rain-drift-x, -30px), var(--rain-fall-y, 200px), 0) skewX(-22deg) scale(.9);
+  }
+}
+
+@keyframes comment-bubble-rise {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scale(.7);
+  }
+
+  12%,
+  80% {
+    opacity: .78;
+  }
+
+  50% {
+    transform: translate3d(var(--bubble-drift-x, 12px), var(--bubble-rise-mid-y, -100px), 0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--bubble-drift-x, 12px), var(--bubble-rise-y, -200px), 0) scale(.82);
+  }
+}
+
 .comment-magic-circle {
   mix-blend-mode: screen;
 }
@@ -2460,7 +2555,7 @@ html.no-animations .comment-magic-circle,
   }
 }
 
-.comment.top-commenter > :not(.comment-fireflies):not(.comment-fireworks):not(.comment-snow):not(.comment-magic-circle) {
+.comment.top-commenter > :not(.comment-fireflies):not(.comment-fireworks):not(.comment-snow):not(.comment-bubbles):not(.comment-rain):not(.comment-magic-circle) {
   position: relative;
   z-index: 3;
 }
@@ -2502,6 +2597,14 @@ html.no-animations .comment-magic-circle,
   }
 
   .comment-fireworks {
+    display: none;
+  }
+
+  .comment-bubbles {
+    display: none;
+  }
+
+  .comment-rain {
     display: none;
   }
 

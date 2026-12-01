@@ -2688,7 +2688,7 @@ var Is = `
 function Rs(e, t) {
   Yn(t, !1);
   let n = Os(t, "pageId", 12, "home");
-  const r = "/widgets/comment-runtime.js?v=comment-login-route-1", i = {
+  const r = "/widgets/comment-runtime.js?v=top-comment-rain-1", i = {
     dm: "/widgets/comment-dm.css",
     report: "/widgets/comment-report.css",
     settings: "/widgets/comment-settings.css",
@@ -2781,7 +2781,7 @@ function Rs(e, t) {
     (m = (S = window).setCommentCommunityPageId) === null || m === void 0 || m.call(S, n() || "home");
   }
   xs(() => {
-    f("/widgets/comment-widget.css?v=reply-buttons-6"), window.loadCommentFeatureStyles = c;
+    f("/widgets/comment-widget.css?v=comment-author-handle-1"), window.loadCommentFeatureStyles = c;
     const m = document.getElementById("comment-form"), S = (F) => F.preventDefault();
     m == null || m.addEventListener("submit", S, !0);
     const I = "requestIdleCallback" in window ? window.requestIdleCallback(() => c("effects"), { timeout: 2500 }) : window.setTimeout(() => c("effects"), 2500);

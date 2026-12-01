@@ -6908,6 +6908,12 @@ function startCommentFireworkAnimation(layer) {
 const commentSnowStatesByLayer = new WeakMap();
 let commentSnowObserver = null;
 const SNOW_FLAKE_COUNT = 40;
+const commentBubbleStatesByLayer = new WeakMap();
+let commentBubbleObserver = null;
+const BUBBLE_COUNT = 32;
+const commentRainStatesByLayer = new WeakMap();
+let commentRainObserver = null;
+const RAIN_DROP_COUNT = 56;
 
 function stopCommentSnowAnimation(state) {
   document.removeEventListener('visibilitychange', state.onVisibilityChange);
@@ -7028,6 +7034,196 @@ function startCommentSnowAnimation(layer) {
   requestAnimationFrame(() => {
     if (state.layer?.isConnected) syncCommentSnowAnimation(state);
   });
+}
+
+function stopCommentBubbleAnimation(state) {
+  document.removeEventListener('visibilitychange', state.onVisibilityChange);
+  state.motionQuery?.removeEventListener('change', state.onVisibilityChange);
+  state.resizeObserver?.disconnect();
+  commentBubbleObserver?.unobserve(state.layer);
+  commentBubbleStatesByLayer.delete(state.layer);
+}
+
+function removeCommentBubbleLayer(commentElement) {
+  const layer = commentElement.querySelector('.comment-bubbles');
+  if (!layer) return;
+
+  const state = commentBubbleStatesByLayer.get(layer);
+  if (state) stopCommentBubbleAnimation(state);
+  layer.remove();
+}
+
+function updateCommentBubbleDistance(layer) {
+  const distance = Math.max(layer.clientHeight, 100) + 48;
+  layer.style.setProperty('--bubble-rise-y', `-${distance}px`);
+  layer.style.setProperty('--bubble-rise-mid-y', `-${distance / 2}px`);
+}
+
+function populateCommentBubbles(layer) {
+  if (layer.childElementCount > 0) return;
+
+  updateCommentBubbleDistance(layer);
+  const fragment = document.createDocumentFragment();
+  for (let index = 0; index < BUBBLE_COUNT; index += 1) {
+    const size = 4 + Math.random() * 12;
+    const duration = 4 + Math.random() * 4;
+    const bubble = document.createElement('span');
+    bubble.className = 'comment-bubble';
+    bubble.style.left = `${Math.random() * 100}%`;
+    bubble.style.width = `${size}px`;
+    bubble.style.height = bubble.style.width;
+    bubble.style.animationDuration = `${duration}s`;
+    bubble.style.animationDelay = `${Math.random() * -duration}s`;
+    bubble.style.setProperty('--bubble-drift-x', `${Math.random() * 48 - 24}px`);
+    fragment.append(bubble);
+  }
+  layer.append(fragment);
+}
+
+function syncCommentBubbleAnimation(state) {
+  if (!state.layer.isConnected) {
+    stopCommentBubbleAnimation(state);
+    return;
+  }
+
+  const shouldRun =
+    state.visible &&
+    !document.hidden &&
+    !state.motionQuery?.matches &&
+    !document.documentElement.classList.contains('no-animations') &&
+    !document.getElementById('comment-widget')?.classList.contains('no-animations');
+  state.layer.classList.toggle('is-paused', !shouldRun);
+}
+
+function startCommentBubbleAnimation(layer) {
+  const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  populateCommentBubbles(layer);
+  const state = {
+    layer,
+    motionQuery,
+    visible: typeof IntersectionObserver === 'undefined',
+    onVisibilityChange: null
+  };
+  state.onVisibilityChange = () => syncCommentBubbleAnimation(state);
+  commentBubbleStatesByLayer.set(layer, state);
+  state.resizeObserver = typeof ResizeObserver === 'undefined'
+    ? null
+    : new ResizeObserver(() => updateCommentBubbleDistance(layer));
+  state.resizeObserver?.observe(layer);
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    if (!commentBubbleObserver) {
+      commentBubbleObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          const observedState = commentBubbleStatesByLayer.get(entry.target);
+          if (!observedState) return;
+          observedState.visible = entry.isIntersecting;
+          syncCommentBubbleAnimation(observedState);
+        });
+      }, { threshold: 0, rootMargin: '80px' });
+    }
+    commentBubbleObserver.observe(layer);
+  }
+
+  document.addEventListener('visibilitychange', state.onVisibilityChange);
+  motionQuery?.addEventListener('change', state.onVisibilityChange);
+  syncCommentBubbleAnimation(state);
+}
+
+function stopCommentRainAnimation(state) {
+  document.removeEventListener('visibilitychange', state.onVisibilityChange);
+  state.motionQuery?.removeEventListener('change', state.onVisibilityChange);
+  state.resizeObserver?.disconnect();
+  commentRainObserver?.unobserve(state.layer);
+  commentRainStatesByLayer.delete(state.layer);
+}
+
+function removeCommentRainLayer(commentElement) {
+  const layer = commentElement.querySelector('.comment-rain');
+  if (!layer) return;
+
+  const state = commentRainStatesByLayer.get(layer);
+  if (state) stopCommentRainAnimation(state);
+  layer.remove();
+}
+
+function updateCommentRainDistance(layer) {
+  const distance = Math.max(layer.clientHeight, 100) + 72;
+  layer.style.setProperty('--rain-fall-y', `${distance}px`);
+  layer.style.setProperty('--rain-fall-mid-y', `${distance / 2}px`);
+}
+
+function populateCommentRain(layer) {
+  if (layer.childElementCount > 0) return;
+
+  updateCommentRainDistance(layer);
+  const fragment = document.createDocumentFragment();
+  for (let index = 0; index < RAIN_DROP_COUNT; index += 1) {
+    const drop = document.createElement('span');
+    const duration = 0.35 + Math.random() * 0.4;
+    drop.className = 'comment-rain-drop';
+    drop.style.left = `${Math.random() * 100}%`;
+    drop.style.width = `${0.8 + Math.random() * 0.6}px`;
+    drop.style.height = `${24 + Math.random() * 18}px`;
+    drop.style.animationDuration = `${duration}s`;
+    drop.style.animationDelay = `${Math.random() * -duration}s`;
+    const driftX = -18 - Math.random() * 24;
+    drop.style.setProperty('--rain-drift-x', `${driftX}px`);
+    drop.style.setProperty('--rain-drift-mid-x', `${driftX / 2}px`);
+    drop.style.setProperty('--rain-opacity', `${0.2 + Math.random() * 0.32}`);
+    fragment.append(drop);
+  }
+  layer.append(fragment);
+}
+
+function syncCommentRainAnimation(state) {
+  if (!state.layer.isConnected) {
+    stopCommentRainAnimation(state);
+    return;
+  }
+
+  const shouldRun =
+    state.visible &&
+    !document.hidden &&
+    !state.motionQuery?.matches &&
+    !document.documentElement.classList.contains('no-animations') &&
+    !document.getElementById('comment-widget')?.classList.contains('no-animations');
+  state.layer.classList.toggle('is-paused', !shouldRun);
+}
+
+function startCommentRainAnimation(layer) {
+  const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  populateCommentRain(layer);
+  const state = {
+    layer,
+    motionQuery,
+    visible: typeof IntersectionObserver === 'undefined',
+    onVisibilityChange: null
+  };
+  state.onVisibilityChange = () => syncCommentRainAnimation(state);
+  commentRainStatesByLayer.set(layer, state);
+  state.resizeObserver = typeof ResizeObserver === 'undefined'
+    ? null
+    : new ResizeObserver(() => updateCommentRainDistance(layer));
+  state.resizeObserver?.observe(layer);
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    if (!commentRainObserver) {
+      commentRainObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          const observedState = commentRainStatesByLayer.get(entry.target);
+          if (!observedState) return;
+          observedState.visible = entry.isIntersecting;
+          syncCommentRainAnimation(observedState);
+        });
+      }, { threshold: 0, rootMargin: '80px' });
+    }
+    commentRainObserver.observe(layer);
+  }
+
+  document.addEventListener('visibilitychange', state.onVisibilityChange);
+  motionQuery?.addEventListener('change', state.onVisibilityChange);
+  syncCommentRainAnimation(state);
 }
 
 const commentMagicCircleStatesByLayer = new WeakMap();
@@ -7193,6 +7389,8 @@ function applyTopCommentRankBadge(commentElement, rank, selectedEffect = 'firefl
     commentElement.querySelector('.comment-fireflies')?.remove();
     removeCommentFireworkLayer(commentElement);
     removeCommentSnowLayer(commentElement);
+    removeCommentBubbleLayer(commentElement);
+    removeCommentRainLayer(commentElement);
     removeCommentMagicCircleLayer(commentElement);
     return;
   }
@@ -7213,6 +7411,8 @@ function applyTopCommentRankBadge(commentElement, rank, selectedEffect = 'firefl
 
   const effect = selectedEffect === 'firework' ||
       selectedEffect === 'snow' ||
+      selectedEffect === 'bubble' ||
+      selectedEffect === 'rain' ||
       selectedEffect === 'magic-circle'
     ? selectedEffect
     : 'fireflies';
@@ -7221,9 +7421,13 @@ function applyTopCommentRankBadge(commentElement, rank, selectedEffect = 'firefl
     ? '.comment-fireworks'
     : effect === 'snow'
       ? '.comment-snow'
-      : effect === 'magic-circle'
-        ? '.comment-magic-circle'
-        : '.comment-fireflies';
+      : effect === 'bubble'
+        ? '.comment-bubbles'
+        : effect === 'rain'
+          ? '.comment-rain'
+          : effect === 'magic-circle'
+            ? '.comment-magic-circle'
+            : '.comment-fireflies';
   let effectLayer = commentElement.querySelector(effectSelector);
   const effectDisabled =
     localStorage.getItem('commentWidget_disableTopCommentFireflies') === 'true' ||
@@ -7233,12 +7437,16 @@ function applyTopCommentRankBadge(commentElement, rank, selectedEffect = 'firefl
     removeCommentFireworkLayer(commentElement);
   }
   if (effect !== 'snow') removeCommentSnowLayer(commentElement);
+  if (effect !== 'bubble') removeCommentBubbleLayer(commentElement);
+  if (effect !== 'rain') removeCommentRainLayer(commentElement);
   if (effect !== 'magic-circle') removeCommentMagicCircleLayer(commentElement);
   if (effect !== 'fireflies') commentElement.querySelector('.comment-fireflies')?.remove();
 
   if (effectDisabled) {
     if (effect === 'firework') removeCommentFireworkLayer(commentElement);
     else if (effect === 'snow') removeCommentSnowLayer(commentElement);
+    else if (effect === 'bubble') removeCommentBubbleLayer(commentElement);
+    else if (effect === 'rain') removeCommentRainLayer(commentElement);
     else if (effect === 'magic-circle') removeCommentMagicCircleLayer(commentElement);
     else effectLayer?.remove();
   } else if (!effectLayer) {
@@ -7247,6 +7455,14 @@ function applyTopCommentRankBadge(commentElement, rank, selectedEffect = 'firefl
     } else if (effect === 'snow') {
       effectLayer = document.createElement('div');
       effectLayer.className = 'comment-snow';
+      effectLayer.setAttribute('aria-hidden', 'true');
+    } else if (effect === 'bubble') {
+      effectLayer = document.createElement('div');
+      effectLayer.className = 'comment-bubbles';
+      effectLayer.setAttribute('aria-hidden', 'true');
+    } else if (effect === 'rain') {
+      effectLayer = document.createElement('div');
+      effectLayer.className = 'comment-rain';
       effectLayer.setAttribute('aria-hidden', 'true');
     } else if (effect === 'magic-circle') {
       effectLayer = createCommentMagicCircleLayer();
@@ -7280,6 +7496,8 @@ function applyTopCommentRankBadge(commentElement, rank, selectedEffect = 'firefl
     commentElement.prepend(effectLayer);
     if (effect === 'firework') startCommentFireworkAnimation(effectLayer);
     else if (effect === 'snow') startCommentSnowAnimation(effectLayer);
+    else if (effect === 'bubble') startCommentBubbleAnimation(effectLayer);
+    else if (effect === 'rain') startCommentRainAnimation(effectLayer);
     else if (effect === 'magic-circle') startCommentMagicCircleAnimation(effectLayer);
   }
 

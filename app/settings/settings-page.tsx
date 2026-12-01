@@ -76,7 +76,7 @@ type Settings = {
   customShape: string;
   customCommentBg: string;
   gameRoles: string[];
-  topCommenterEffect: "fireflies" | "firework" | "snow" | "magic-circle";
+  topCommenterEffect: "fireflies" | "firework" | "snow" | "bubble" | "rain" | "magic-circle";
   disableAnimations: boolean;
   disableTopCommentFireflies: boolean;
 };
@@ -90,7 +90,7 @@ type Account = {
 
 const anonymousAvatar = "https://ui-avatars.com/api/?name=User&background=7c3aed&color=fff";
 function normalizeTopCommenterEffect(value: unknown): Settings["topCommenterEffect"] {
-  return value === "firework" || value === "snow" || value === "magic-circle"
+  return value === "firework" || value === "snow" || value === "bubble" || value === "rain" || value === "magic-circle"
     ? value
     : "fireflies";
 }
@@ -99,6 +99,8 @@ function getTopCommenterEffectName(effect: Settings["topCommenterEffect"]) {
   if (effect === "fireflies") return "Fireflies";
   if (effect === "firework") return "Firework";
   if (effect === "snow") return "Snow";
+  if (effect === "bubble") return "Bubble";
+  if (effect === "rain") return "Rain";
   return "Magic Circle";
 }
 
@@ -169,6 +171,100 @@ function SnowPreview({ active, className }: { active: boolean; className: string
       {active
         ? Array.from({ length: 20 }, (_, index) => (
             <span key={index} className={styles["settings-snowflake"]} />
+          ))
+        : null}
+    </div>
+  );
+}
+
+function BubblePreview({ active, className }: { active: boolean; className: string }) {
+  const layerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const layer = layerRef.current;
+    if (!layer || !active) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = typeof IntersectionObserver === "undefined";
+    const syncAnimation = () => {
+      layer.classList.toggle(
+        "is-paused",
+        !visible || document.hidden || reducedMotion.matches,
+      );
+    };
+    const visibilityObserver = typeof IntersectionObserver === "undefined"
+      ? null
+      : new IntersectionObserver((entries) => {
+          visible = entries.some((entry) => entry.isIntersecting);
+          syncAnimation();
+        });
+    const onVisibilityChange = () => syncAnimation();
+    const onMotionChange = () => syncAnimation();
+
+    visibilityObserver?.observe(layer);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    reducedMotion.addEventListener("change", onMotionChange);
+    syncAnimation();
+
+    return () => {
+      visibilityObserver?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      reducedMotion.removeEventListener("change", onMotionChange);
+    };
+  }, [active]);
+
+  return (
+    <div ref={layerRef} className={cx(className, "is-paused")} aria-hidden="true">
+      {active
+        ? Array.from({ length: 16 }, (_, index) => (
+            <span key={index} className={styles["settings-bubble"]} />
+          ))
+        : null}
+    </div>
+  );
+}
+
+function RainPreview({ active, className }: { active: boolean; className: string }) {
+  const layerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const layer = layerRef.current;
+    if (!layer || !active) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = typeof IntersectionObserver === "undefined";
+    const syncAnimation = () => {
+      layer.classList.toggle(
+        "is-paused",
+        !visible || document.hidden || reducedMotion.matches,
+      );
+    };
+    const visibilityObserver = typeof IntersectionObserver === "undefined"
+      ? null
+      : new IntersectionObserver((entries) => {
+          visible = entries.some((entry) => entry.isIntersecting);
+          syncAnimation();
+        });
+    const onVisibilityChange = () => syncAnimation();
+    const onMotionChange = () => syncAnimation();
+
+    visibilityObserver?.observe(layer);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    reducedMotion.addEventListener("change", onMotionChange);
+    syncAnimation();
+
+    return () => {
+      visibilityObserver?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      reducedMotion.removeEventListener("change", onMotionChange);
+    };
+  }, [active]);
+
+  return (
+    <div ref={layerRef} className={cx(className, "is-paused")} aria-hidden="true">
+      {active
+        ? Array.from({ length: 20 }, (_, index) => (
+            <span key={index} className={styles["settings-rain-drop"]} />
           ))
         : null}
     </div>
@@ -1311,7 +1407,7 @@ export default function SettingsPage() {
                             role="group"
                             aria-label="Top Commenter background effect"
                           >
-                            {(["fireflies", "firework", "snow", "magic-circle"] as const).map((effect) => (
+                            {(["fireflies", "firework", "snow", "bubble", "rain", "magic-circle"] as const).map((effect) => (
                               <button
                                 type="button"
                                 key={effect}
@@ -1370,6 +1466,16 @@ export default function SettingsPage() {
                                         active={topCommenterPreviewEnabled && settings.topCommenterEffect === effect}
                                         className={styles['settings-snow-layer']}
                                       />
+                                    ) : effect === "bubble" ? (
+                                      <BubblePreview
+                                        active={topCommenterPreviewEnabled && settings.topCommenterEffect === effect}
+                                        className={styles['settings-bubbles-layer']}
+                                      />
+                                    ) : effect === "rain" ? (
+                                      <RainPreview
+                                        active={topCommenterPreviewEnabled && settings.topCommenterEffect === effect}
+                                        className={styles['settings-rain-layer']}
+                                      />
                                     ) : (
                                       <MagicCirclePreview
                                         active={topCommenterPreviewEnabled && settings.topCommenterEffect === effect}
@@ -1388,7 +1494,11 @@ export default function SettingsPage() {
                                           ? "Firework preview"
                                           : effect === "snow"
                                             ? "Snow preview"
-                                            : "Magic Circle preview"}
+                                            : effect === "bubble"
+                                              ? "Bubble preview"
+                                              : effect === "rain"
+                                                ? "Rain preview"
+                                                : "Magic Circle preview"}
                                     </strong>
                                     <span>
                                       {effect === "fireflies"
@@ -1397,7 +1507,11 @@ export default function SettingsPage() {
                                           ? "Firework bursts sparkle behind Top Commenter comments."
                                           : effect === "snow"
                                             ? "Snow falls gently behind Top Commenter comments."
-                                            : "An animated magic circle glows behind Top Commenter comments."}
+                                            : effect === "bubble"
+                                              ? "Bubbles float upward behind Top Commenter comments."
+                                              : effect === "rain"
+                                                ? "Rain falls diagonally behind Top Commenter comments."
+                                                : "An animated magic circle glows behind Top Commenter comments."}
                                     </span>
                                   </div>
                                 </div>
@@ -1415,7 +1529,7 @@ export default function SettingsPage() {
                                 ? settings.disableTopCommentFireflies
                                   ? "The selected effect is disabled on comments; previews remain active."
                                   : "Select an effect, then save Settings to apply it to your comments."
-                                : "All four effects are previewed here; only Top 6 commenters can choose or disable them."}
+                                : "All six effects are previewed here; only Top 6 commenters can choose or disable them."}
                           </p>
                         </div>
                       </div>
