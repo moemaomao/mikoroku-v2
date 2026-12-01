@@ -105,6 +105,58 @@
   --detail-content-left: max(var(--detail-gutter), calc((100% - var(--detail-content-width) - var(--detail-rec-space)) / 2));
 }
 
+.detail-route .series-action-btn {
+  isolation: isolate;
+  position: relative;
+  border-color: transparent;
+  background: transparent;
+}
+
+.detail-route .series-action-btn::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--series-action-color) 38%, transparent) 0%,
+    color-mix(in srgb, var(--series-action-color) 16%, transparent) 42%,
+    transparent 100%
+  );
+  content: "";
+  filter: blur(9px);
+  pointer-events: none;
+}
+
+.detail-route .series-action-btn::after {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  height: 8px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--series-action-color) 14%,
+    var(--series-action-color) 86%,
+    transparent 100%
+  );
+  clip-path: polygon(0 50%, 16% 37.5%, 84% 37.5%, 100% 50%, 84% 62.5%, 16% 62.5%);
+  content: "";
+  pointer-events: none;
+}
+
+.detail-route .series-action-btn--read {
+  --series-action-color: #e59a00;
+}
+
+.detail-route .series-action-btn--share {
+  --series-action-color: #a855f7;
+}
+
+.detail-route .series-action-btn--report {
+  --series-action-color: #ef4444;
+}
+
 html[data-recommendations-hidden="true"] .detail-route {
   --detail-rec-space: 0px;
   --detail-content-width: min(var(--detail-max-width), calc(100% - (var(--detail-gutter) * 2)));

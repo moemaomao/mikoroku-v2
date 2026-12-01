@@ -1311,7 +1311,7 @@ function SeriesShareControl({ title, compact = false }: { title: string; compact
   return (
     <div className="relative w-full">
       <button
-        className={`inline-flex w-full items-center justify-center rounded-lg border border-sky-500/45 bg-sky-500/10 font-semibold text-sky-700 transition hover:border-sky-500/70 hover:bg-sky-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:text-sky-200 ${compact
+        className={`series-action-btn series-action-btn--share inline-flex w-full items-center justify-center rounded-lg font-semibold text-purple-700 transition hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-500 dark:text-purple-300 ${compact
             ? "h-8 gap-1.5 px-1 text-[10px]"
             : "h-8 gap-1.5 px-1 text-[10px] md:h-11 md:gap-2 md:px-3 md:text-[13px]"
           }`}
@@ -2963,7 +2963,7 @@ export default function DetailPageContent({
                 <div className={`flex w-full flex-col gap-2.5 md:gap-3 ${metadataExpanded ? "max-[767px]:flex" : "max-[767px]:hidden"}`}>
                   {/* Read now */}
                   <button
-                    className="start-reading-btn inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[rgba(229,154,0,0.65)] bg-[rgba(229,154,0,0.2)] px-1 text-[10px] font-semibold text-[#e59a00] transition hover:bg-[rgba(229,154,0,0.32)] disabled:cursor-not-allowed disabled:opacity-50 md:h-11 md:gap-2 md:px-3 md:text-[13px]"
+                    className="series-action-btn series-action-btn--read start-reading-btn inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg px-1 text-[10px] font-semibold text-[#e59a00] transition hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-50 md:h-11 md:gap-2 md:px-3 md:text-[13px]"
                     type="button"
                     onClick={() => {
                       if (latestChapter) void openChapter(latestChapter);
@@ -2979,7 +2979,7 @@ export default function DetailPageContent({
 
                   {/* Report */}
                   <button
-                    className="detail-report-btn inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-red-500/60 bg-red-500/15 px-1 text-[10px] font-semibold text-red-600 transition hover:border-red-500 hover:bg-red-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 dark:border-red-400/50 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25 md:h-11 md:gap-2 md:px-3 md:text-[13px]"
+                    className="series-action-btn series-action-btn--report detail-report-btn inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg px-1 text-[10px] font-semibold text-red-600 transition hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 dark:text-red-300 md:h-11 md:gap-2 md:px-3 md:text-[13px]"
                     type="button"
                     onClick={() => {
                       setReportMessage("");
@@ -3072,7 +3072,7 @@ export default function DetailPageContent({
 
             {!metadataExpanded && (
               <div className="mx-[14px] mb-3 grid grid-cols-3 items-center gap-3 md:hidden">
-                <button className="start-reading-btn inline-flex min-h-0 w-full items-center justify-center gap-1 rounded-lg border border-[rgba(229,154,0,0.65)] bg-[rgba(229,154,0,0.2)] px-2 py-[6px] text-[11px] font-semibold text-[#e59a00] transition hover:bg-[rgba(229,154,0,0.32)] disabled:cursor-not-allowed disabled:opacity-50" type="button" onClick={() => {
+                <button className="series-action-btn series-action-btn--read start-reading-btn inline-flex min-h-0 w-full items-center justify-center gap-1 rounded-lg px-2 py-[6px] text-[11px] font-semibold text-[#e59a00] transition hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-50" type="button" onClick={() => {
                   if (latestChapter) void openChapter(latestChapter);
                 }} disabled={!latestChapter || chapterState !== "ready"}>
                   <i className="fas fa-book-open shrink-0" aria-hidden="true" />
@@ -3080,7 +3080,7 @@ export default function DetailPageContent({
                 </button>
                 <SeriesShareControl title={manga.title} compact />
                 <button
-                  className="detail-report-btn inline-flex min-h-0 w-full items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-red-500/60 bg-red-500/15 px-2 py-[6px] text-[11px] font-semibold text-red-600 transition hover:border-red-500 hover:bg-red-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 dark:border-red-400/50 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25"
+                  className="series-action-btn series-action-btn--report detail-report-btn inline-flex min-h-0 w-full items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-[6px] text-[11px] font-semibold text-red-600 transition hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 dark:text-red-300"
                   type="button"
                   onClick={() => {
                     setReportMessage("");

@@ -667,7 +667,7 @@ export default function RecommendationSidebar({
               ? undefined
               : { top: showButtonTop, transform: "none" }
           }
-          className={`fixed right-0 z-[10000] flex h-11 w-9 cursor-grab items-center justify-center rounded-l-lg border border-r-0 border-black/10 bg-white text-zinc-900 shadow-[0_2px_10px_rgba(0,0,0,0.16)] hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 active:cursor-grabbing dark:border-white/15 dark:bg-[#1a1a2e] dark:text-white dark:hover:bg-white/10 ${showButtonTop == null ? "top-1/2 -translate-y-1/2" : ""}`}
+          className={`fixed right-0 z-[10000] flex h-11 w-9 touch-none cursor-grab items-center justify-center rounded-l-lg border border-r-0 border-black/10 bg-white text-zinc-900 shadow-[0_2px_10px_rgba(0,0,0,0.16)] hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 active:cursor-grabbing dark:border-white/15 dark:bg-[#1a1a2e] dark:text-white dark:hover:bg-white/10 ${showButtonTop == null ? "top-1/2 -translate-y-1/2" : ""}`}
         >
           <svg className="pointer-events-none text-violet-600 dark:text-violet-400" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
